@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Reveal } from "../components/Reveal";
 import logo from "../assets/logo-edu-imob-transparente.webp.asset.json";
+import heroCasa from "../assets/hero-casal-imovel.png.asset.json";
 
 const WHATS = "https://wa.me/5581987360578?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20im%C3%B3veis.";
 const MAPS = "https://www.google.com/maps/search/?api=1&query=Av.+Herculano+Bandeira,+383+-+Pina,+Recife+-+PE,+51110-131";
@@ -61,14 +62,14 @@ function Index() {
       </header>
 
       {/* Início */}
-      <section id="inicio" className="relative flex min-h-screen items-center overflow-hidden pt-24">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-primary/10 blur-3xl animate-drift" />
+      <section id="inicio" className="relative flex min-h-screen items-start overflow-hidden pb-16 pt-28 lg:items-center lg:pb-0 lg:pt-24">
+        <img src={heroCasa.url} alt="Casal feliz com as chaves do apartamento, na frente do prédio onde vai morar" className="absolute inset-0 hidden h-full w-full object-cover object-center lg:block lg:object-right" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-background via-background/90 to-background/25 lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-background to-transparent lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 bg-gradient-to-b from-background/70 via-background/25 to-transparent lg:block" />
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-brand-orange/10 blur-3xl animate-drift" />
-        <svg className="pointer-events-none absolute right-[8%] top-1/4 hidden w-[28rem] text-primary/20 animate-float lg:block" viewBox="0 0 200 120" fill="none" stroke="currentColor" strokeWidth="1.2">
-          <path d="M10 70 L100 15 L190 70" /><path d="M30 60 L100 30 L170 60" /><path d="M40 52 V25 H55 V43" />
-        </svg>
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-2 lg:items-center">
-          <Reveal>
+        <div className="relative mx-auto w-full max-w-6xl px-5">
+          <Reveal className="max-w-xl">
             <span className="inline-block rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">Recife · PE</span>
             <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-7xl">
               Sua casa própria <span className="text-primary">começa</span> aqui<span className="text-brand-orange">.</span>
@@ -80,11 +81,8 @@ function Index() {
               <a href={WHATS} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground shadow-(--shadow-soft) transition hover:-translate-y-0.5">Simular financiamento</a>
               <a href="#programas" className="rounded-full border border-border bg-card px-7 py-4 font-semibold transition hover:border-primary">Conhecer programas</a>
             </div>
-          </Reveal>
-          <Reveal delay={200} className="hidden lg:block">
-            <div className="relative ml-auto aspect-square w-full max-w-md rounded-[2.5rem] bg-navy shadow-(--shadow-soft)">
-              <div className="absolute -inset-4 -z-10 rounded-[3rem] border border-dashed border-primary/30 animate-spin-slow" />
-              <img src={logo.url} alt="Edu Imob" className="h-full w-full object-contain" />
+            <div className="mt-12 h-60 overflow-hidden rounded-3xl border border-border shadow-(--shadow-soft) lg:hidden">
+              <img src={heroCasa.url} alt="Casal feliz com as chaves do apartamento, na frente do prédio onde vai morar" className="h-full w-full object-cover object-center" />
             </div>
           </Reveal>
         </div>
