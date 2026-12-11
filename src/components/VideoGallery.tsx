@@ -63,7 +63,7 @@ export function VideoGallery() {
 
   return (
     <section id="videos" className="relative overflow-hidden bg-card py-28">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[36px] border-primary/5" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-36 border-primary/5" />
       <div className="relative mx-auto max-w-6xl px-5">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -75,7 +75,7 @@ export function VideoGallery() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:flex lg:h-[28rem] lg:gap-5">
+        <div className="mt-14 grid gap-4 grid-cols-2 lg:flex lg:h-112 lg:gap-5">
           {videos.map((video, index) => (
             <div
               key={video.id}
@@ -99,11 +99,11 @@ export function VideoGallery() {
                     }}
                     className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/20 to-navy/5" />
+                  <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/20 to-navy/5 cursor-pointer" />
                   <span className="absolute left-5 top-5 rounded-full border border-navy-foreground/20 bg-navy/45 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-navy-foreground backdrop-blur-md">
                     Tour no YouTube
                   </span>
-                  <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-orange text-primary-foreground shadow-(--shadow-soft) transition duration-500 group-hover:scale-110">
+                  <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-orange text-primary-foreground shadow-(--shadow-soft) transition duration-500 group-hover:scale-110 cursor-pointer">
                     <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
                   </span>
                   <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6 text-navy-foreground">
@@ -122,7 +122,7 @@ export function VideoGallery() {
 
       {activeVideo && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/95 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-navy/95 p-4 backdrop-blur-md"
           onClick={() => setActiveVideo(null)}
         >
           <div
