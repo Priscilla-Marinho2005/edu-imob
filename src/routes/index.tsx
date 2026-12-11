@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { Reveal } from "../components/Reveal";
+import { VideoGallery } from "../components/VideoGallery";
 import logo from "../assets/logo-edu-imob-transparente.webp.asset.json";
 import heroCasa from "../assets/hero-casal-imovel.png.asset.json";
+import imovelPina from "../assets/imovel-pina.webp.asset.json";
+import imovelStudio from "../assets/imovel-studio-recife.webp.asset.json";
+import imovelPiedade from "../assets/imovel-piedade.webp.asset.json";
+import imovelBoaViagem from "../assets/imovel-boa-viagem.webp.asset.json";
 
 const WHATS = "https://wa.me/5581987360578?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20im%C3%B3veis.";
 const MAPS = "https://www.google.com/maps/search/?api=1&query=Av.+Herculano+Bandeira,+383+-+Pina,+Recife+-+PE,+51110-131";
@@ -38,6 +44,44 @@ const reviews = [
   { name: "Anderson P.", text: "Simulei, aprovei e já estou com a chave na mão. Obrigado, Edu Imob!" },
 ];
 
+const properties = [
+  {
+    name: "Apartamento no Pina",
+    location: "Pina · Recife",
+    specs: "2 quartos · 1 vaga · 48 m²",
+    tag: "Minha Casa Minha Vida",
+    image: imovelPina.url,
+    alt: "Sala ilustrativa de apartamento compacto e acolhedor no Pina",
+  },
+  {
+    name: "Studio no centro",
+    location: "Centro · Recife",
+    specs: "1 quarto · 1 vaga · 32 m²",
+    tag: "Studio",
+    image: imovelStudio.url,
+    alt: "Interior ilustrativo de studio moderno no centro do Recife",
+  },
+  {
+    name: "Apartamento em Piedade",
+    location: "Piedade · Jaboatão",
+    specs: "2 quartos · 1 vaga · 52 m²",
+    tag: "Condomínio",
+    image: imovelPiedade.url,
+    alt: "Fachada ilustrativa de condomínio residencial em Piedade",
+  },
+  {
+    name: "Vista mar em Boa Viagem",
+    location: "Boa Viagem · Recife",
+    specs: "1 quarto · 1 vaga · 40 m²",
+    tag: "Vista mar",
+    image: imovelBoaViagem.url,
+    alt: "Sala ilustrativa de apartamento com vista para o mar em Boa Viagem",
+  },
+];
+
+const propertyWhats = (name: string) =>
+  `https://wa.me/5581987360578?text=${encodeURIComponent(`Olá! Quero conhecer opções de imóveis como: ${name}.`)}`;
+
 function Stars() {
   return <div className="text-brand-orange tracking-widest">★★★★★</div>;
 }
@@ -50,8 +94,9 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-2">
           <a href="#inicio"><Logo className="w-36" /></a>
           <nav className="hidden gap-8 text-sm text-navy-foreground/80 md:flex">
-            <a href="#programas" className="hover:text-navy-foreground">Programas</a>
+            <a href="#imoveis" className="hover:text-navy-foreground">Imóveis</a>
             <a href="#como" className="hover:text-navy-foreground">Como funciona</a>
+            <a href="#videos" className="hover:text-navy-foreground">Vídeos</a>
             <a href="#depoimentos" className="hover:text-navy-foreground">Depoimentos</a>
             <a href="#contato" className="hover:text-navy-foreground">Contato</a>
           </nav>
@@ -79,7 +124,7 @@ function Index() {
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <a href={WHATS} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground shadow-(--shadow-soft) transition hover:-translate-y-0.5">Simular financiamento</a>
-              <a href="#programas" className="rounded-full border border-border bg-card px-7 py-4 font-semibold transition hover:border-primary">Conhecer programas</a>
+              <a href="#imoveis" className="rounded-full border border-border bg-card px-7 py-4 font-semibold transition hover:border-primary">Ver imóveis</a>
             </div>
             <div className="mt-12 h-60 overflow-hidden rounded-3xl border border-border shadow-(--shadow-soft) lg:hidden">
               <img src={heroCasa.url} alt="Casal feliz com as chaves do apartamento, na frente do prédio onde vai morar" className="h-full w-full object-cover object-center" />
@@ -100,26 +145,46 @@ function Index() {
         </div>
       </section>
 
-      {/* Programas */}
-      <section id="programas" className="relative overflow-hidden py-28">
+      {/* Imóveis */}
+      <section id="imoveis" className="relative overflow-hidden py-28">
         <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(var(--border)_1.5px,transparent_1.5px)] [background-size:28px_28px]" />
         <div className="relative mx-auto max-w-6xl px-5">
-          <Reveal>
-            <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">O que fazemos</p>
-            <h2 className="mt-3 max-w-xl font-display text-4xl font-bold md:text-5xl">Caminhos simples para a sua chave.</h2>
+          <Reveal className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">Imóveis</p>
+              <h2 className="mt-3 max-w-xl font-display text-4xl font-bold md:text-5xl">Encontre um lugar para chamar de seu.</h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Imóveis ilustrativos para você imaginar o seu próximo lar. Consulte as opções e condições disponíveis no WhatsApp.
+            </p>
           </Reveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {[
-              { t: "Minha Casa Minha Vida", d: "Encontre imóveis enquadrados no programa, com subsídio do governo, juros reduzidos e parcelas que cabem no seu bolso.", tag: "Subsídio + juros baixos" },
-              { t: "Financiamento", d: "Simulamos as melhores condições, organizamos sua documentação e acompanhamos a aprovação junto ao banco.", tag: "Do cadastro à assinatura" },
-            ].map((c, i) => (
-              <Reveal key={c.t} delay={i * 150}>
-                <div className="group h-full rounded-3xl border border-border bg-card p-10 transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">0{i + 1}</div>
-                  <h3 className="mt-8 font-display text-2xl font-bold">{c.t}</h3>
-                  <p className="mt-3 text-muted-foreground">{c.d}</p>
-                  <span className="mt-6 inline-block text-sm font-semibold text-brand-orange">{c.tag} →</span>
-                </div>
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {properties.map((property, i) => (
+              <Reveal key={property.name} delay={i * 100} className="h-full">
+                <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)">
+                  <div className="relative h-56 overflow-hidden">
+                    <img src={property.image} alt={property.alt} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                    <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary backdrop-blur-md">{property.tag}</span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                      <MapPin className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+                      {property.location}
+                    </div>
+                    <h3 className="mt-3 font-display text-2xl font-bold leading-tight">{property.name}</h3>
+                    <p className="mt-3 text-sm text-muted-foreground">{property.specs}</p>
+                    <a
+                      href={propertyWhats(property.name)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Tenho interesse em ${property.name}`}
+                      className="mt-auto flex items-center justify-between gap-3 pt-6 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      Quero saber mais
+                      <ArrowUpRight className="h-4 w-4 text-brand-orange" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
               </Reveal>
             ))}
           </div>
@@ -150,6 +215,8 @@ function Index() {
           </div>
         </div>
       </section>
+
+      <VideoGallery />
 
       {/* Depoimentos */}
       <section id="depoimentos" className="relative overflow-hidden bg-muted py-28">
