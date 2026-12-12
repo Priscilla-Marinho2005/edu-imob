@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the properties page with a type filter", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/imoveis", { tipo: "studio" });
+
+    expect(matches.at(-1)?.routeId).toBe("/imoveis");
+  });
+
+  it("matches a property detail page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/imoveis/studio-boa-vista");
+
+    expect(matches.at(-1)?.routeId).toBe("/imoveis_/$id");
+  });
 });

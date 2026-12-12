@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import {
   ArrowUpRight,
@@ -10,12 +10,12 @@ import {
   MapPin,
   Phone,
   Waves,
-  Menu,
-  X,
 } from "lucide-react";
 
 import { Reveal } from "../components/Reveal";
+import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
+import type { TipoImovel } from "../lib/imoveis";
 
 import logo from "../assets/LOGO-EDU-IMOB-SEM-FUNDO.png";
 import heroCasa from "../assets/hero-casal-imovel.png";
@@ -151,12 +151,14 @@ const reviews = [
 ];
 
 /* Categorias */
-const categoryWhats = (name: string) =>
-  `https://wa.me/5581987360578?text=${encodeURIComponent(
-    `Olá! Quero conhecer as opções de ${name}.`
-  )}`;
-
-const categories = [
+const categories: {
+  name: string;
+  description: string;
+  icon: typeof Home;
+  image: string;
+  alt: string;
+  tipo: TipoImovel;
+}[] = [
   {
     name: "Minha Casa Minha Vida",
     description:
@@ -164,7 +166,7 @@ const categories = [
     icon: Home,
     image: imovelPina,
     alt: "Sala ilustrativa de apartamento compacto e acolhedor do Minha Casa Minha Vida",
-    href: categoryWhats("Minha Casa Minha Vida"),
+    tipo: "mcmv",
   },
   {
     name: "Studios",
@@ -172,7 +174,7 @@ const categories = [
     icon: Building2,
     image: imovelStudio,
     alt: "Interior ilustrativo de studio moderno no centro do Recife",
-    href: categoryWhats("Studios"),
+    tipo: "studio",
   },
   {
     name: "Litorais",
@@ -181,7 +183,7 @@ const categories = [
     icon: Waves,
     image: imovelBoaViagem,
     alt: "Sala ilustrativa de apartamento com vista para o mar",
-    href: categoryWhats("imóveis no litoral"),
+    tipo: "litorais",
   },
 ];
 
@@ -192,28 +194,8 @@ function Stars() {
 }
 
 function Index() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [start, setStart] = useState(0);
   const [perPage, setPerPage] = useState(3);
-
-  /* Fecha o menu ao pressionar Escape ou redimensionar para desktop */
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setMenuOpen(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
 
   /* 1 depoimento no mobile, 3 a partir de 768px */
   useEffect(() => {
@@ -237,134 +219,9 @@ function Index() {
 
   const visibleReviews = reviews.slice(current, current + perPage);
 
-  const navigation = [
-    ["01", "Início", "#inicio"],
-    ["02", "Imóveis", "#imoveis"],
-    ["03", "Como funciona", "#como"],
-    ["04", "Vídeos", "#videos"],
-    ["05", "Depoimentos", "#depoimentos"],
-    ["06", "Contato", "#contato"],
-  ];
-
   return (
     <div className="overflow-x-clip font-sans text-foreground">
-      {/* CABEÇALHO */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-navy/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
-          {/* Logo */}
-          <a href="#inicio" onClick={() => setMenuOpen(false)}>
-            <img src={logo} alt="Edu Imob" className="w-22" />
-          </a>
-
-          {/* Navegação desktop */}
-          <nav
-            className="hidden items-center gap-8 text-sm text-navy-foreground/80 md:flex"
-            aria-label="Navegação principal"
-          >
-            {navigation.slice(1).map(([number, label, href]) => (
-              <a
-                key={number}
-                href={href}
-                className="transition-colors duration-300 hover:text-brand-orange"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Ações */}
-          <div className="flex items-center gap-3">
-            <a
-              href={WHATS}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-110 sm:inline-flex"
-            >
-              Fale conosco
-            </a>
-
-            {/* Botão hambúrguer */}
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              className="relative z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-navy-foreground transition-all duration-300 hover:bg-white/10 md:hidden"
-            >
-              <Menu
-                className={`absolute h-6 w-6 transition-all duration-300 ${
-                  menuOpen
-                    ? "rotate-90 scale-0 opacity-0"
-                    : "rotate-0 scale-100 opacity-100"
-                }`}
-              />
-
-              <X
-                className={`absolute h-6 w-6 transition-all duration-300 ${
-                  menuOpen
-                    ? "rotate-0 scale-100 opacity-100"
-                    : "-rotate-90 scale-0 opacity-0"
-                }`}
-              />
-            </button>
-          </div>
-        </div>
-
-        {/* MENU MOBILE */}
-        <div
-          id="mobile-menu"
-          className={`absolute inset-x-0 top-full overflow-hidden border-b border-white/10 bg-navy/95 backdrop-blur-2xl transition-all duration-300 ease-in-out md:hidden ${
-            menuOpen
-              ? "visible max-h-112.5 opacity-100"
-              : "invisible max-h-0 opacity-0"
-          }`}
-        >
-          <nav
-            className="mx-auto max-w-6xl px-5 pb-6 pt-3"
-            aria-label="Navegação mobile"
-          >
-            <div className="space-y-1">
-              {navigation.map(([number, label, href]) => (
-                <a
-                  key={number}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="group flex items-center justify-between rounded-xl px-4 py-3.5 transition-all duration-300 hover:bg-white/5"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-medium text-brand-orange">
-                      {number}
-                    </span>
-
-                    <span className="text-base font-medium text-navy-foreground/90 transition-colors group-hover:text-white">
-                      {label}
-                    </span>
-                  </div>
-
-                  <ArrowUpRight className="h-4 w-4 text-navy-foreground/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-orange" />
-                </a>
-              ))}
-            </div>
-
-            {/* Botão WhatsApp */}
-            <a
-              href={WHATS}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setMenuOpen(false)}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-4 text-sm font-bold text-primary-foreground transition hover:brightness-110"
-            >
-              Fale conosco
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-
-            <p className="mt-5 text-center text-[11px] tracking-wider text-navy-foreground/40">
-              EDU IMOB · REALIZANDO SONHOS
-            </p>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* INÍCIO */}
       <section
@@ -482,10 +339,9 @@ function Index() {
                   delay={index * 100}
                   className="h-full"
                 >
-                  <a
-                    href={category.href}
-                    target="_blank"
-                    rel="noreferrer"
+                  <Link
+                    to="/imoveis"
+                    search={{ tipo: category.tipo }}
                     aria-label={`Ver imóveis: ${category.name}`}
                     className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
                   >
@@ -519,7 +375,7 @@ function Index() {
                         />
                       </span>
                     </div>
-                  </a>
+                  </Link>
                 </Reveal>
               );
             })}
