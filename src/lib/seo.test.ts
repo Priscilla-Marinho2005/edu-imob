@@ -35,8 +35,9 @@ describe("SEO e GEO da Edu Imob", () => {
 
   it("dá um título próprio para cada categoria indexável", () => {
     expect(tituloCatalogo()).not.toBe(tituloCatalogo("mcmv"));
-    expect(tituloCatalogo("studio")).toContain("Studios");
-    expect(descricaoCatalogo("litorais")).toContain("Boa Viagem");
+    expect(tituloCatalogo("investimento")).toContain("investimento");
+    expect(descricaoCatalogo("leilao")).toContain("Boa Viagem");
+    expect(descricaoCatalogo("leilao")).toContain("leilão");
     expect(descricaoCatalogo("mcmv").length).toBeLessThanOrEqual(170);
   });
 

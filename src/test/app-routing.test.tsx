@@ -18,7 +18,7 @@ describe("App routing", () => {
   it("matches the properties page with a type filter", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    const matches = router.matchRoutes("/imoveis", { tipo: "studio" });
+    const matches = router.matchRoutes("/imoveis", { tipo: "investimento" });
 
     expect(matches.at(-1)?.routeId).toBe("/imoveis");
   });

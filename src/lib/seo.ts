@@ -73,7 +73,7 @@ export function enderecoCompleto() {
 }
 
 export function descricaoDaMarca() {
-  return "Imobiliária no Pina, Recife. A Edu Imob apresenta apartamentos Minha Casa Minha Vida, studios e imóveis no litoral, com financiamento pela Caixa.";
+  return "Imobiliária no Pina, Recife. A Edu Imob apresenta Minha Casa Minha Vida, imóveis para investimento e de leilão.";
 }
 
 export type PerguntaFrequente = {
@@ -83,8 +83,8 @@ export type PerguntaFrequente = {
 
 export function perguntasFrequentes(): PerguntaFrequente[] {
   const mcmv = imoveis.filter((imovel) => imovel.tipo === "mcmv");
-  const studios = imoveis.filter((imovel) => imovel.tipo === "studio");
-  const litorais = imoveis.filter((imovel) => imovel.tipo === "litorais");
+  const investimentos = imoveis.filter((imovel) => imovel.tipo === "investimento");
+  const leiloes = imoveis.filter((imovel) => imovel.tipo === "leilao");
 
   return [
     {
@@ -97,7 +97,7 @@ export function perguntasFrequentes(): PerguntaFrequente[] {
     },
     {
       pergunta: "Quais tipos de imóvel a Edu Imob oferece?",
-      resposta: `Apartamentos do Minha Casa Minha Vida, studios em ${unirLista(unicos(studios.map((imovel) => imovel.bairro)))} e imóveis no litoral em ${unirLista(unicos(litorais.map((imovel) => imovel.bairro)))}.`,
+      resposta: `Apartamentos do Minha Casa Minha Vida em ${unirLista(unicos(mcmv.map((imovel) => imovel.bairro)))}, imóveis para investimento em ${unirLista(unicos(investimentos.map((imovel) => imovel.bairro)))} e imóveis de leilão em ${unirLista(unicos(leiloes.map((imovel) => imovel.bairro)))}.`,
     },
     {
       pergunta: "Em quais bairros a Edu Imob apresenta imóveis?",
@@ -118,14 +118,14 @@ export function perguntasFrequentes(): PerguntaFrequente[] {
 
 export function tituloCatalogo(tipo?: TipoImovel) {
   if (tipo === "mcmv") return "Minha Casa Minha Vida em Recife | Edu Imob";
-  if (tipo === "studio") return "Studios à venda em Recife | Edu Imob";
-  if (tipo === "litorais") return "Imóveis no litoral de Recife | Edu Imob";
+  if (tipo === "investimento") return "Imóveis para investimento em Recife | Edu Imob";
+  if (tipo === "leilao") return "Imóveis de leilão em Recife | Edu Imob";
   return "Imóveis à venda em Recife | Edu Imob";
 }
 
 export function descricaoCatalogo(tipo?: TipoImovel) {
   if (!tipo) {
-    return "Apartamentos à venda em Recife e Jaboatão dos Guararapes: Minha Casa Minha Vida, studios e imóveis no litoral. Escritório da Edu Imob no Pina.";
+    return "Apartamentos à venda em Recife e Jaboatão dos Guararapes: Minha Casa Minha Vida, investimentos e leilões. Escritório da Edu Imob no Pina.";
   }
 
   const doTipo = imoveis.filter((imovel) => imovel.tipo === tipo);
@@ -143,10 +143,10 @@ export function descricaoCatalogo(tipo?: TipoImovel) {
   if (tipo === "mcmv") {
     return `Apartamentos do Minha Casa Minha Vida em ${lugares}. Subsídio e financiamento pela Caixa, com a Edu Imob.`;
   }
-  if (tipo === "studio") {
-    return `Studios à venda em ${lugares}. Plantas compactas para morar ou investir, na Edu Imob.`;
+  if (tipo === "investimento") {
+    return `Imóveis para investimento em ${lugares}. Potencial de valorização e renda, com a Edu Imob.`;
   }
-  return `Apartamentos perto do mar em ${lugares}. Veja metragem, lazer e valores na Edu Imob.`;
+  return `Imóveis de leilão em ${lugares}. Valores abaixo do mercado, com suporte da Edu Imob na arrematação.`;
 }
 
 export function caminhoCatalogo(tipo?: TipoImovel) {
@@ -281,9 +281,9 @@ export function grafoInicio(origem: string, imagem?: string) {
         ],
         knowsAbout: [
           "Minha Casa Minha Vida",
+          "Imóveis para investimento",
+          "Imóveis de leilão",
           "Financiamento imobiliário pela Caixa",
-          "Studios em Recife",
-          "Imóveis no litoral de Pernambuco",
         ],
         sameAs: [CONTATO.instagram, CONTATO.youtube, CONTATO.maps],
       },
@@ -527,8 +527,8 @@ export function llmsTxt(origem: string) {
 - [Início](${urlAbsoluta(origem, "/")}): apresentação da imobiliária, processo de compra e contato.
 - [Imóveis](${urlAbsoluta(origem, "/imoveis")}): catálogo de apartamentos em Recife e Jaboatão dos Guararapes.
 - [Minha Casa Minha Vida](${urlAbsoluta(origem, caminhoCatalogo("mcmv"))}): apartamentos com subsídio e financiamento pela Caixa.
-- [Studios](${urlAbsoluta(origem, caminhoCatalogo("studio"))}): studios no centro do Recife.
-- [Litorais](${urlAbsoluta(origem, caminhoCatalogo("litorais"))}): imóveis perto do mar.
+- [Para investimentos](${urlAbsoluta(origem, caminhoCatalogo("investimento"))}): imóveis com potencial de valorização e renda.
+- [Imóveis de leilão](${urlAbsoluta(origem, caminhoCatalogo("leilao"))}): imóveis usados com suporte na arrematação.
 
 ## Perguntas frequentes
 

@@ -3,13 +3,13 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import {
   ArrowUpRight,
-  Building2,
   ChevronLeft,
   ChevronRight,
+  Gavel,
   Home,
   MapPin,
   Phone,
-  Waves,
+  TrendingUp,
 } from "lucide-react";
 
 import { Reveal } from "../components/Reveal";
@@ -177,28 +177,29 @@ const categories: {
   {
     name: "Minha Casa Minha Vida",
     description:
-      "Apartamentos com subsídio do governo e financiamento facilitado pela Caixa.",
+      "Primeira moradia com subsídio do governo e financiamento facilitado pela Caixa.",
     icon: Home,
     image: imovelPina,
     alt: "Sala ilustrativa de apartamento compacto e acolhedor do Minha Casa Minha Vida",
     tipo: "mcmv",
   },
   {
-    name: "Studios",
-    description: "Praticidade e localização para morar sozinho ou investir.",
-    icon: Building2,
+    name: "Para investimentos",
+    description:
+      "Imóveis com bom potencial de valorização e renda para quem quer investir.",
+    icon: TrendingUp,
     image: imovelStudio,
-    alt: "Interior ilustrativo de studio moderno no centro do Recife",
-    tipo: "studio",
+    alt: "Interior ilustrativo de studio moderno, ideal para investimento",
+    tipo: "investimento",
   },
   {
-    name: "Litorais",
+    name: "Imóveis de leilão",
     description:
-      "Imóveis perto do mar, com vista e qualidade de vida o ano todo.",
-    icon: Waves,
+      "Imóveis usados com valores abaixo do mercado, com todo o suporte na arrematação.",
+    icon: Gavel,
     image: imovelBoaViagem,
-    alt: "Sala ilustrativa de apartamento com vista para o mar",
-    tipo: "litorais",
+    alt: "Sala ilustrativa de apartamento usado à venda em leilão",
+    tipo: "leilao",
   },
 ];
 
@@ -314,8 +315,8 @@ function Index() {
             </h1>
 
             <p className="mt-6 max-w-lg text-lg text-foreground/80 lg:text-muted-foreground">
-              Especialistas em imóveis Minha Casa Minha Vida e financiamento.
-              Cuidamos de cada etapa para você realizar o sonho com segurança.
+              Especialistas em Minha Casa Minha Vida, imóveis para investimento
+              e leilão. Cuidamos de cada etapa com segurança.
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -714,8 +715,8 @@ function Index() {
             <Logo className="w-36" />
 
             <p className="mt-5 max-w-xs text-sm leading-relaxed">
-              Imobiliária especializada em Minha Casa Minha Vida e financiamento
-              imobiliário, com atendimento em Recife - PE.
+              Imobiliária especializada em Minha Casa Minha Vida, investimentos
+              e imóveis de leilão, com atendimento em Recife - PE.
             </p>
 
             <div className="mt-6 flex gap-3">

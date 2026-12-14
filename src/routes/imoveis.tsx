@@ -1,14 +1,23 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   BedDouble,
   CarFront,
+  ChevronDown,
   ChevronLeft,
   MapPin,
   Ruler,
 } from "lucide-react";
 
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "../components/ui/carousel";
 import { SiteHeader } from "../components/SiteHeader";
 import {
   Select,
@@ -21,21 +30,35 @@ import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import { cn } from "../lib/utils";
 import {
   FAIXAS_METRAGEM,
+  FAIXAS_PRECO,
   filtrarImoveis,
   isFaixaMetragem,
+  isFaixaPreco,
   isQuartosFiltro,
   isRegiao,
+  isSuitesFiltro,
   isTipoImovel,
+  isVagasFiltro,
+  isVarandaFiltro,
   opcoesQuartos,
+  opcoesSuites,
+  opcoesVagas,
   REGIOES,
   rotuloQuartos,
+  rotuloSuites,
+  rotuloVagas,
   tipoLabel,
   TIPOS_IMOVEL,
+  type Imovel,
   type FaixaMetragem,
+  type FaixaPreco,
   type FiltroImoveis,
   type QuartosFiltro,
   type Regiao,
+  type SuitesFiltro,
   type TipoImovel,
+  type VagasFiltro,
+  type VarandaFiltro,
 } from "../lib/imoveis";
 import {
   cabecalho,
@@ -47,9 +70,15 @@ import {
 
 type ImoveisSearch = FiltroImoveis;
 
-function lerQuartos(value: unknown): QuartosFiltro | undefined {
-  if (!isQuartosFiltro(value)) return undefined;
-  return Number(value) as QuartosFiltro;
+/* Quantos imóveis aparecem no carrossel antes do botão "Ver mais" */
+const LIMITE_CARROSSEL = 6;
+
+function lerNumero<T extends number>(
+  value: unknown,
+  validar: (value: unknown) => value is T,
+): T | undefined {
+  if (!validar(value)) return undefined;
+  return Number(value) as T;
 }
 
 export const Route = createFileRoute("/imoveis")({
@@ -58,18 +87,34 @@ export const Route = createFileRoute("/imoveis")({
     const tipo = search["tipo"];
     const regiao = search["regiao"];
     const metragem = search["metragem"];
-    const quartos = lerQuartos(search["quartos"]);
+    const quartos = lerNumero(search["quartos"], isQuartosFiltro);
+    const vagas = lerNumero(search["vagas"], isVagasFiltro);
+    const suites = lerNumero(search["suites"], isSuitesFiltro);
+    const varanda = search["varanda"];
+    const preco = search["preco"];
 
     if (isTipoImovel(tipo)) filtros.tipo = tipo;
     if (isRegiao(regiao)) filtros.regiao = regiao;
     if (isFaixaMetragem(metragem)) filtros.metragem = metragem;
     if (quartos !== undefined) filtros.quartos = quartos;
+    if (vagas !== undefined) filtros.vagas = vagas;
+    if (suites !== undefined) filtros.suites = suites;
+    if (isVarandaFiltro(varanda)) filtros.varanda = varanda;
+    if (isFaixaPreco(preco)) filtros.preco = preco;
 
     return filtros;
   },
   head: ({ match }) => {
-    const { tipo, regiao, quartos, metragem } = match.search;
-    const indexar = !regiao && quartos === undefined && !metragem;
+    const { tipo, regiao, quartos, metragem, vagas, suites, varanda, preco } =
+      match.search;
+    const indexar =
+      !regiao &&
+      quartos === undefined &&
+      !metragem &&
+      vagas === undefined &&
+      suites === undefined &&
+      varanda === undefined &&
+      !preco;
 
     return cabecalho({
       titulo: tituloCatalogo(tipo),
@@ -88,19 +133,30 @@ function ImoveisPage() {
   const navigate = useNavigate({ from: "/imoveis" });
   const { tipo } = filtros;
   const lista = filtrarImoveis(filtros);
-  const temFiltro =
-    Boolean(filtros.tipo) ||
-    Boolean(filtros.regiao) ||
-    filtros.quartos !== undefined ||
-    Boolean(filtros.metragem);
+  const previewImoveis = lista.slice(0, LIMITE_CARROSSEL);
+  const temMais = lista.length > LIMITE_CARROSSEL;
+  const proximoImovel = lista[LIMITE_CARROSSEL];
+  const temFiltro = temAlgumFiltro(filtros);
   const titulo = tipo ? tipoLabel[tipo] : "Todos os imóveis";
   const descricao = descricaoCatalogo(tipo);
+  const [listaCompleta, setListaCompleta] = useState(false);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
+  const filtroAtivo = JSON.stringify(filtros);
+
+  useEffect(() => {
+    setListaCompleta(false);
+  }, [filtroAtivo]);
+
+  useEffect(() => {
+    const quadro = window.requestAnimationFrame(() => carouselApi?.reInit());
+    return () => window.cancelAnimationFrame(quadro);
+  }, [carouselApi, filtroAtivo]);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-32">
+      <main className="mx-auto max-w-7xl px-5 pb-20 pt-32">
         <Link
           to="/"
           hash="imoveis"
@@ -145,79 +201,55 @@ function ImoveisPage() {
           <p className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-muted-foreground">
             Nenhum imóvel com esses filtros. Tente outra combinação ou limpe a busca.
           </p>
+        ) : listaCompleta ? (
+          <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {lista.map((imovel) => (
+              <li key={imovel.id}>
+                <CartaoImovel imovel={imovel} />
+              </li>
+            ))}
+          </ul>
         ) : (
-        <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {lista.map((imovel) => (
-            <li key={imovel.id}>
-              <Link
-                to="/imoveis/$id"
-                params={{ id: imovel.id }}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
-              >
-                <div className="relative h-56 overflow-hidden">
-                  <img
-                    src={imovel.image}
-                    alt={imovel.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
+          <Carousel
+            key={filtroAtivo}
+            setApi={setCarouselApi}
+            opts={{ align: "start" }}
+            className="mt-8 px-14 sm:px-16"
+            aria-label="Imóveis em destaque"
+          >
+            <CarouselContent>
+              {previewImoveis.map((imovel) => (
+                <CarouselItem
+                  key={imovel.id}
+                  className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
+                >
+                  <CartaoImovel imovel={imovel} />
+                </CarouselItem>
+              ))}
+
+              {temMais && proximoImovel ? (
+                <CarouselItem
+                  key="ver-mais"
+                  className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
+                >
+                  <CartaoVerMais
+                    imagem={proximoImovel.image}
+                    restantes={lista.length - LIMITE_CARROSSEL}
+                    onClick={() => setListaCompleta(true)}
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-                    {tipoLabel[imovel.tipo]}
-                  </span>
-                </div>
+                </CarouselItem>
+              ) : null}
+            </CarouselContent>
 
-                <div className="flex flex-1 flex-col p-6">
-                  <h2 className="font-display text-2xl font-bold leading-tight">
-                    {imovel.nome}
-                  </h2>
-                  <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
-                    <MapPin
-                      className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange"
-                      aria-hidden="true"
-                    />
-                    {imovel.bairro}, {imovel.cidade}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {imovel.resumo}
-                  </p>
-
-                  <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-                    <li className="inline-flex items-center gap-1.5">
-                      <BedDouble
-                        className="h-4 w-4 text-primary"
-                        aria-hidden="true"
-                      />
-                      {rotuloQuartos(imovel.quartos)}
-                    </li>
-                    <li className="inline-flex items-center gap-1.5">
-                      <Ruler className="h-4 w-4 text-primary" aria-hidden="true" />
-                      {imovel.area} m²
-                    </li>
-                    <li className="inline-flex items-center gap-1.5">
-                      <CarFront
-                        className="h-4 w-4 text-primary"
-                        aria-hidden="true"
-                      />
-                      {imovel.vagas === 0
-                        ? "Sem vaga"
-                        : imovel.vagas === 1
-                          ? "1 vaga"
-                          : `${imovel.vagas} vagas`}
-                    </li>
-                  </ul>
-
-                  <span className="mt-6 inline-flex items-center justify-between gap-3 text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
-                    Ver detalhes
-                    <ArrowUpRight
-                      className="h-4 w-4 text-brand-orange"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+            <CarouselPrevious
+              aria-label="Imóvel anterior"
+              className="left-0 z-10 h-11 w-11 border-border bg-card shadow-md"
+            />
+            <CarouselNext
+              aria-label="Próximo imóvel"
+              className="right-0 z-10 h-11 w-11 border-border bg-card shadow-md"
+            />
+          </Carousel>
         )}
       </main>
 
@@ -226,15 +258,101 @@ function ImoveisPage() {
   );
 }
 
-function aplicarFiltro(
-  anterior: ImoveisSearch,
-  parcial: {
-    tipo?: TipoImovel | "";
-    regiao?: Regiao | "";
-    quartos?: QuartosFiltro | "";
-    metragem?: FaixaMetragem | "";
-  },
-): ImoveisSearch {
+function CartaoImovel({ imovel }: { imovel: Imovel }) {
+  return (
+    <Link
+      to="/imoveis/$id"
+      params={{ id: imovel.id }}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
+    >
+      <div className="relative h-56 overflow-hidden">
+        <img
+          src={imovel.image}
+          alt={imovel.alt}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+        <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
+          {tipoLabel[imovel.tipo]}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <h2 className="font-display text-2xl font-bold leading-tight">
+          {imovel.nome}
+        </h2>
+        <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
+          <MapPin
+            className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange"
+            aria-hidden="true"
+          />
+          {imovel.bairro}, {imovel.cidade}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {imovel.resumo}
+        </p>
+
+        <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+          <li className="inline-flex items-center gap-1.5">
+            <BedDouble className="h-4 w-4 text-primary" aria-hidden="true" />
+            {rotuloQuartos(imovel.quartos)}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Ruler className="h-4 w-4 text-primary" aria-hidden="true" />
+            {imovel.area} m²
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <CarFront className="h-4 w-4 text-primary" aria-hidden="true" />
+            {rotuloVagas(imovel.vagas)}
+          </li>
+        </ul>
+
+        <span className="mt-6 inline-flex items-center justify-between gap-3 text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
+          Ver detalhes
+          <ArrowUpRight className="h-4 w-4 text-brand-orange" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function CartaoVerMais({
+  imagem,
+  restantes,
+  onClick,
+}: {
+  imagem: string;
+  restantes: number;
+  onClick: () => void;
+}) {
+  return (
+    <div className="relative flex h-full min-h-96 items-center justify-center overflow-hidden rounded-3xl">
+      <div className="absolute inset-0" />
+
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={`Ver mais ${restantes} ${restantes === 1 ? "imóvel" : "imóveis"}`}
+        className="relative flex h-35 w-35 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-primary shadow-(--shadow-soft) transition duration-300 hover:border-primary/25"
+      >
+        <span className="font-display text-md font-semibold tracking-wide">Ver mais</span>
+      </button>
+    </div>
+  );
+}
+
+type ParcialFiltro = {
+  tipo?: TipoImovel | "";
+  regiao?: Regiao | "";
+  quartos?: QuartosFiltro | "";
+  metragem?: FaixaMetragem | "";
+  vagas?: VagasFiltro | "";
+  suites?: SuitesFiltro | "";
+  varanda?: VarandaFiltro | "";
+  preco?: FaixaPreco | "";
+};
+
+function aplicarFiltro(anterior: ImoveisSearch, parcial: ParcialFiltro): ImoveisSearch {
   const proximo: ImoveisSearch = { ...anterior };
 
   if ("tipo" in parcial) {
@@ -253,8 +371,46 @@ function aplicarFiltro(
     if (parcial.metragem) proximo.metragem = parcial.metragem;
     else delete proximo.metragem;
   }
+  if ("vagas" in parcial) {
+    if (parcial.vagas === "") delete proximo.vagas;
+    else proximo.vagas = parcial.vagas;
+  }
+  if ("suites" in parcial) {
+    if (parcial.suites === "") delete proximo.suites;
+    else proximo.suites = parcial.suites;
+  }
+  if ("varanda" in parcial) {
+    if (parcial.varanda) proximo.varanda = parcial.varanda;
+    else delete proximo.varanda;
+  }
+  if ("preco" in parcial) {
+    if (parcial.preco) proximo.preco = parcial.preco;
+    else delete proximo.preco;
+  }
 
   return proximo;
+}
+
+function temAlgumFiltro(filtros: ImoveisSearch) {
+  return (
+    Boolean(filtros.tipo) ||
+    Boolean(filtros.regiao) ||
+    filtros.quartos !== undefined ||
+    Boolean(filtros.metragem) ||
+    filtros.vagas !== undefined ||
+    filtros.suites !== undefined ||
+    Boolean(filtros.varanda) ||
+    Boolean(filtros.preco)
+  );
+}
+
+function quantidadeMaisFiltros(filtros: ImoveisSearch) {
+  return [
+    filtros.vagas !== undefined,
+    filtros.suites !== undefined,
+    Boolean(filtros.varanda),
+    Boolean(filtros.preco),
+  ].filter(Boolean).length;
 }
 
 function FiltrosCard({
@@ -265,14 +421,14 @@ function FiltrosCard({
 }: {
   filtros: ImoveisSearch;
   temFiltro: boolean;
-  onChange: (parcial: {
-    tipo?: TipoImovel | "";
-    regiao?: Regiao | "";
-    quartos?: QuartosFiltro | "";
-    metragem?: FaixaMetragem | "";
-  }) => void;
+  onChange: (parcial: ParcialFiltro) => void;
   onLimpar: () => void;
 }) {
+  const [maisFiltrosAberto, setMaisFiltrosAberto] = useState(
+    () => quantidadeMaisFiltros(filtros) > 0,
+  );
+  const maisFiltros = quantidadeMaisFiltros(filtros);
+
   return (
     <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -365,6 +521,110 @@ function FiltrosCard({
             />
           </CampoFiltro>
         </div>
+      </div>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <button
+          type="button"
+          aria-expanded={maisFiltrosAberto}
+          aria-controls="mais-filtros"
+          onClick={() => setMaisFiltrosAberto((aberto) => !aberto)}
+          className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary"
+        >
+          Mais filtros
+          {maisFiltros > 0 ? (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+              {maisFiltros}
+            </span>
+          ) : null}
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 transition",
+              maisFiltrosAberto && "rotate-180",
+            )}
+            aria-hidden="true"
+          />
+        </button>
+
+        {maisFiltrosAberto ? (
+          <div id="mais-filtros" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <CampoFiltro id="filtro-vagas" label="Vagas de garagem">
+              <OpcoesFiltro
+                id="filtro-vagas"
+                value={filtros.vagas === undefined ? "todas" : String(filtros.vagas)}
+                onValueChange={(valor) =>
+                  onChange({
+                    vagas: valor === "todas" ? "" : (Number(valor) as VagasFiltro),
+                  })
+                }
+                opcoes={[
+                  { value: "todas", label: "Todas" },
+                  ...opcoesVagas().map((vagas) => ({
+                    value: String(vagas),
+                    label: rotuloVagas(vagas),
+                  })),
+                ]}
+              />
+            </CampoFiltro>
+
+            <CampoFiltro id="filtro-suites" label="Suítes">
+              <OpcoesFiltro
+                id="filtro-suites"
+                value={
+                  filtros.suites === undefined ? "todas" : String(filtros.suites)
+                }
+                onValueChange={(valor) =>
+                  onChange({
+                    suites: valor === "todas" ? "" : (Number(valor) as SuitesFiltro),
+                  })
+                }
+                opcoes={[
+                  { value: "todas", label: "Todas" },
+                  ...opcoesSuites().map((suites) => ({
+                    value: String(suites),
+                    label: rotuloSuites(suites),
+                  })),
+                ]}
+              />
+            </CampoFiltro>
+
+            <CampoFiltro id="filtro-varanda" label="Varanda">
+              <OpcoesFiltro
+                id="filtro-varanda"
+                value={filtros.varanda ?? "todas"}
+                onValueChange={(valor) =>
+                  onChange({
+                    varanda: valor === "todas" ? "" : (valor as VarandaFiltro),
+                  })
+                }
+                opcoes={[
+                  { value: "todas", label: "Todas" },
+                  { value: "sim", label: "Com varanda" },
+                  { value: "nao", label: "Sem varanda" },
+                ]}
+              />
+            </CampoFiltro>
+
+            <CampoFiltro id="filtro-preco" label="Faixa de preço">
+              <OpcoesFiltro
+                id="filtro-preco"
+                value={filtros.preco ?? "todas"}
+                onValueChange={(valor) =>
+                  onChange({
+                    preco: valor === "todas" ? "" : (valor as FaixaPreco),
+                  })
+                }
+                opcoes={[
+                  { value: "todas", label: "Todas" },
+                  ...FAIXAS_PRECO.map((faixa) => ({
+                    value: faixa.id,
+                    label: faixa.label,
+                  })),
+                ]}
+              />
+            </CampoFiltro>
+          </div>
+        ) : null}
       </div>
     </section>
   );
