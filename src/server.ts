@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { llmsTxt, robotsTxt, sitemapXml } from "./lib/seo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -47,9 +48,41 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+function respostaDeDescoberta(request: Request) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+
+  const url = new URL(request.url);
+  const corpos: Record<string, { body: string; type: string }> = {
+    "/sitemap.xml": {
+      body: sitemapXml(url.origin),
+      type: "application/xml; charset=utf-8",
+    },
+    "/robots.txt": {
+      body: robotsTxt(url.origin),
+      type: "text/plain; charset=utf-8",
+    },
+    "/llms.txt": {
+      body: llmsTxt(url.origin),
+      type: "text/plain; charset=utf-8",
+    },
+  };
+  const arquivo = corpos[url.pathname];
+  if (!arquivo) return null;
+
+  return new Response(request.method === "HEAD" ? null : arquivo.body, {
+    headers: {
+      "content-type": arquivo.type,
+      "cache-control": "public, max-age=3600",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const descoberta = respostaDeDescoberta(request);
+      if (descoberta) return descoberta;
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -29,7 +29,6 @@ import {
   opcoesQuartos,
   REGIOES,
   rotuloQuartos,
-  tipoDescricao,
   tipoLabel,
   TIPOS_IMOVEL,
   type FaixaMetragem,
@@ -38,6 +37,13 @@ import {
   type Regiao,
   type TipoImovel,
 } from "../lib/imoveis";
+import {
+  cabecalho,
+  caminhoCatalogo,
+  descricaoCatalogo,
+  grafoCatalogo,
+  tituloCatalogo,
+} from "../lib/seo";
 
 type ImoveisSearch = FiltroImoveis;
 
@@ -62,24 +68,17 @@ export const Route = createFileRoute("/imoveis")({
     return filtros;
   },
   head: ({ match }) => {
-    const tipo = match.search.tipo;
-    const titulo = tipo
-      ? `${tipoLabel[tipo]} | Edu Imob`
-      : "Imóveis | Edu Imob";
-    const descricao = tipo
-      ? tipoDescricao[tipo]
-      : "Imóveis Minha Casa Minha Vida, studios e litorais em Recife e região.";
+    const { tipo, regiao, quartos, metragem } = match.search;
+    const indexar = !regiao && quartos === undefined && !metragem;
 
-    return {
-      meta: [
-        { title: titulo },
-        { name: "description", content: descricao },
-        { property: "og:title", content: titulo },
-        { property: "og:description", content: descricao },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+    return cabecalho({
+      titulo: tituloCatalogo(tipo),
+      descricao: descricaoCatalogo(tipo),
+      caminho: caminhoCatalogo(tipo),
+      origem: match.context.origem,
+      indexar,
+      jsonLd: indexar ? grafoCatalogo(match.context.origem, tipo) : undefined,
+    });
   },
   component: ImoveisPage,
 });
@@ -95,9 +94,7 @@ function ImoveisPage() {
     filtros.quartos !== undefined ||
     Boolean(filtros.metragem);
   const titulo = tipo ? tipoLabel[tipo] : "Todos os imóveis";
-  const descricao = tipo
-    ? tipoDescricao[tipo]
-    : "Minha Casa Minha Vida, studios e imóveis no litoral. Escolha uma categoria ou veja tudo junto.";
+  const descricao = descricaoCatalogo(tipo);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">

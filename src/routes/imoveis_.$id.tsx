@@ -5,7 +5,6 @@ import {
   Bath,
   BedDouble,
   CarFront,
-  ChevronLeft,
   MapPin,
   Ruler,
 } from "lucide-react";
@@ -20,6 +19,12 @@ import {
   rotuloQuartos,
   tipoLabel,
 } from "../lib/imoveis";
+import {
+  cabecalho,
+  descricaoImovel,
+  grafoImovel,
+  tituloImovel,
+} from "../lib/seo";
 
 export const Route = createFileRoute("/imoveis_/$id")({
   loader: ({ params }) => {
@@ -27,21 +32,28 @@ export const Route = createFileRoute("/imoveis_/$id")({
     if (!imovel) throw notFound();
     return { imovel };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
     const imovel = loaderData?.imovel;
-    const titulo = imovel ? `${imovel.nome} | Edu Imob` : "Imóvel | Edu Imob";
-    const descricao =
-      imovel?.resumo ?? "Detalhes do imóvel na Edu Imob, em Recife.";
+    if (!imovel) {
+      return cabecalho({
+        titulo: "Imóvel | Edu Imob",
+        descricao: "Detalhes do imóvel na Edu Imob, em Recife.",
+        caminho: "/imoveis",
+        origem: match.context.origem,
+        indexar: false,
+      });
+    }
 
-    return {
-      meta: [
-        { title: titulo },
-        { name: "description", content: descricao },
-        { property: "og:title", content: titulo },
-        { property: "og:description", content: descricao },
-        { property: "og:type", content: "website" },
-      ],
-    };
+    const imagem = imovel.fotos[0]?.src;
+
+    return cabecalho({
+      titulo: tituloImovel(imovel),
+      descricao: descricaoImovel(imovel),
+      caminho: `/imoveis/${imovel.id}`,
+      origem: match.context.origem,
+      ...(imagem ? { imagem } : {}),
+      jsonLd: grafoImovel(match.context.origem, imovel),
+    });
   },
   notFoundComponent: ImovelNaoEncontrado,
   component: ImovelPage,
@@ -83,14 +95,33 @@ function ImovelPage() {
       <SiteHeader />
 
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-32">
-        <Link
-          to="/imoveis"
-          search={{ tipo: imovel.tipo }}
-          className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition hover:text-primary"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Voltar
-        </Link>
+        <nav aria-label="Trilha" className="text-sm text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link to="/" className="transition hover:text-primary">
+                Início
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link to="/imoveis" className="transition hover:text-primary">
+                Imóveis
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link
+                to="/imoveis"
+                search={{ tipo: imovel.tipo }}
+                className="transition hover:text-primary"
+              >
+                {tipoLabel[imovel.tipo]}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li className="font-medium text-foreground">{imovel.nome}</li>
+          </ol>
+        </nav>
 
         <div className="mt-6 grid gap-3 lg:grid-cols-[1.6fr_0.8fr]">
           <img

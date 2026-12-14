@@ -16,6 +16,13 @@ import { Reveal } from "../components/Reveal";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
 import type { TipoImovel } from "../lib/imoveis";
+import {
+  cabecalho,
+  descricaoDaMarca,
+  grafoInicio,
+  perguntasFrequentes,
+  textoDeAtuacao,
+} from "../lib/seo";
 
 import logo from "../assets/LOGO-EDU-IMOB-SEM-FUNDO.png";
 import heroCasa from "../assets/hero-casal-imovel.png";
@@ -32,29 +39,15 @@ const MAPS =
 const INSTAGRAM = "https://www.instagram.com/imobiliaria_eduimob/";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      {
-        title: "Edu Imob | Minha Casa Minha Vida e Financiamento em Recife",
-      },
-      {
-        name: "description",
-        content:
-          "Imobiliária Edu Imob no Pina, Recife - PE. Imóveis Minha Casa Minha Vida e financiamento com atendimento próximo.",
-      },
-      {
-        property: "og:title",
-        content: "Edu Imob | Imobiliária em Recife",
-      },
-      {
-        property: "og:description",
-        content:
-          "Imóveis Minha Casa Minha Vida e financiamento em Recife - PE.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ match }) =>
+    cabecalho({
+      titulo: "Edu Imob | Minha Casa Minha Vida em Recife",
+      descricao: descricaoDaMarca(),
+      caminho: "/",
+      origem: match.context.origem,
+      imagem: heroCasa,
+      jsonLd: grafoInicio(match.context.origem, heroCasa),
+    }),
   component: Index,
 });
 
@@ -186,6 +179,43 @@ const categories: {
     tipo: "litorais",
   },
 ];
+
+function Perguntas() {
+  return (
+    <section id="perguntas" className="border-t border-border py-28">
+      <div className="mx-auto max-w-3xl px-5">
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
+          Perguntas frequentes
+        </p>
+        <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">
+          A Edu Imob, em poucas respostas.
+        </h2>
+        <p className="mt-4 text-muted-foreground">{descricaoDaMarca()}</p>
+
+        <div className="mt-10 divide-y divide-border rounded-3xl border border-border bg-card">
+          {perguntasFrequentes().map((item) => (
+            <details key={item.pergunta} className="group px-6 py-5">
+              <summary className="cursor-pointer list-none font-display text-lg font-semibold marker:content-none">
+                <span className="flex items-start justify-between gap-4">
+                  {item.pergunta}
+                  <span
+                    aria-hidden="true"
+                    className="text-brand-orange transition group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {item.resposta}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Stars() {
   return (
@@ -328,6 +358,10 @@ function Index() {
               Imagens ilustrativas.
             </p>
           </Reveal>
+
+          <p className="relative mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            {textoDeAtuacao()}
+          </p>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {categories.map((category, index) => {
@@ -561,6 +595,8 @@ function Index() {
         </div>
       </section>
 
+      <Perguntas />
+
       {/* CONTATO */}
       <section
         id="contato"
@@ -579,7 +615,7 @@ function Index() {
               Visite nosso escritório ou chame no WhatsApp. Respondemos rapidinho.
             </p>
 
-            <div className="mt-10 space-y-6">
+            <address className="mt-10 space-y-6 not-italic">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   Endereço
@@ -607,7 +643,7 @@ function Index() {
                   (81) 98736-0578
                 </a>
               </div>
-            </div>
+            </address>
 
             <div className="mt-10 flex flex-wrap gap-4">
               <a
@@ -693,6 +729,16 @@ function Index() {
               <li>
                 <a href="#imoveis" className="transition hover:text-navy-foreground">
                   Imóveis
+                </a>
+              </li>
+              <li>
+                <Link to="/imoveis" className="transition hover:text-navy-foreground">
+                  Catálogo
+                </Link>
+              </li>
+              <li>
+                <a href="#perguntas" className="transition hover:text-navy-foreground">
+                  Perguntas
                 </a>
               </li>
               <li>

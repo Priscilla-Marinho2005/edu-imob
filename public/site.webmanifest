@@ -1,6 +1,10 @@
 {
-  "name": "Edu imob",
-  "short_name": "Edu imob",
+  "name": "Edu Imob",
+  "short_name": "Edu Imob",
+  "description": "Imobiliária no Pina, Recife. Minha Casa Minha Vida, studios e imóveis no litoral.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "id": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
