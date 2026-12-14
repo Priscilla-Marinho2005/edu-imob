@@ -214,14 +214,14 @@ function ImoveisPage() {
             key={filtroAtivo}
             setApi={setCarouselApi}
             opts={{ align: "start" }}
-            className="mt-8 px-14 sm:px-16"
+            className="mt-8 sm:px-16"
             aria-label="Imóveis em destaque"
           >
             <CarouselContent>
               {previewImoveis.map((imovel) => (
                 <CarouselItem
                   key={imovel.id}
-                  className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
+                  className="basis-full sm:basis-1/2 lg:basis-1/3"
                 >
                   <CartaoImovel imovel={imovel} />
                 </CarouselItem>
@@ -230,7 +230,7 @@ function ImoveisPage() {
               {temMais && proximoImovel ? (
                 <CarouselItem
                   key="ver-mais"
-                  className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
+                  className="basis-full sm:basis-1/2 lg:basis-1/3"
                 >
                   <CartaoVerMais
                     imagem={proximoImovel.image}
@@ -241,14 +241,16 @@ function ImoveisPage() {
               ) : null}
             </CarouselContent>
 
-            <CarouselPrevious
-              aria-label="Imóvel anterior"
-              className="left-0 z-10 h-11 w-11 border-border bg-card shadow-md"
-            />
-            <CarouselNext
-              aria-label="Próximo imóvel"
-              className="right-0 z-10 h-11 w-11 border-border bg-card shadow-md"
-            />
+            <div className="mt-5 flex justify-center gap-3 sm:pointer-events-none sm:absolute sm:inset-0 sm:mt-0 sm:block">
+              <CarouselPrevious
+                aria-label="Imóvel anterior"
+                className="pointer-events-auto static top-auto left-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:left-0 sm:-translate-y-1/2"
+              />
+              <CarouselNext
+                aria-label="Próximo imóvel"
+                className="pointer-events-auto static top-auto right-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:right-0 sm:-translate-y-1/2"
+              />
+            </div>
           </Carousel>
         )}
       </main>
