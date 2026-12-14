@@ -10,7 +10,15 @@ import {
 } from "lucide-react";
 
 import { SiteHeader } from "../components/SiteHeader";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
+import { cn } from "../lib/utils";
 import {
   FAIXAS_METRAGEM,
   filtrarImoveis,
@@ -269,14 +277,14 @@ function FiltrosCard({
   onLimpar: () => void;
 }) {
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-(--shadow-soft) md:p-6">
+    <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">Filtrar imóveis</h2>
         {temFiltro ? (
           <button
             type="button"
             onClick={onLimpar}
-            className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="text-sm font-semibold text-primary underline-offset-4 hover:underline cursor-pointer"
           >
             Limpar filtros
           </button>
@@ -285,88 +293,120 @@ function FiltrosCard({
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <CampoFiltro id="filtro-categoria" label="Categoria">
-          <select
+          <OpcoesFiltro
             id="filtro-categoria"
-            value={filtros.tipo ?? ""}
-            onChange={(event) =>
-              onChange({ tipo: event.target.value as TipoImovel | "" })
+            value={filtros.tipo ?? "todas"}
+            onValueChange={(valor) =>
+              onChange({ tipo: valor === "todas" ? "" : (valor as TipoImovel) })
             }
-            className={selectClass}
-          >
-            <option value="">Todas</option>
-            {TIPOS_IMOVEL.map((id) => (
-              <option key={id} value={id}>
-                {tipoLabel[id]}
-              </option>
-            ))}
-          </select>
+            opcoes={[
+              { value: "todas", label: "Todas" },
+              ...TIPOS_IMOVEL.map((id) => ({ value: id, label: tipoLabel[id] })),
+            ]}
+          />
         </CampoFiltro>
 
         <CampoFiltro id="filtro-regiao" label="Região">
-          <select
+          <OpcoesFiltro
             id="filtro-regiao"
-            value={filtros.regiao ?? ""}
-            onChange={(event) =>
-              onChange({ regiao: event.target.value as Regiao | "" })
-            }
-            className={selectClass}
-          >
-            <option value="">Todas</option>
-            {REGIOES.map((regiao) => (
-              <option key={regiao.id} value={regiao.id}>
-                {regiao.label}
-              </option>
-            ))}
-          </select>
-        </CampoFiltro>
-
-        <CampoFiltro id="filtro-quartos" label="Quartos">
-          <select
-            id="filtro-quartos"
-            value={filtros.quartos ?? ""}
-            onChange={(event) => {
-              const valor = event.target.value;
+            value={filtros.regiao ?? "todas"}
+            onValueChange={(valor) =>
               onChange({
-                quartos: valor === "" ? "" : (Number(valor) as QuartosFiltro),
-              });
-            }}
-            className={selectClass}
-          >
-            <option value="">Todos</option>
-            {opcoesQuartos().map((quartos) => (
-              <option key={quartos} value={quartos}>
-                {rotuloQuartos(quartos)}
-              </option>
-            ))}
-          </select>
-        </CampoFiltro>
-
-        <CampoFiltro id="filtro-metragem" label="Metragem">
-          <select
-            id="filtro-metragem"
-            value={filtros.metragem ?? ""}
-            onChange={(event) =>
-              onChange({
-                metragem: event.target.value as FaixaMetragem | "",
+                regiao: valor === "todas" ? "" : (valor as Regiao),
               })
             }
-            className={selectClass}
-          >
-            <option value="">Todas</option>
-            {FAIXAS_METRAGEM.map((faixa) => (
-              <option key={faixa.id} value={faixa.id}>
-                {faixa.label}
-              </option>
-            ))}
-          </select>
+            opcoes={[
+              { value: "todas", label: "Todas" },
+              ...REGIOES.map((regiao) => ({
+                value: regiao.id,
+                label: regiao.label,
+              })),
+            ]}
+          />
         </CampoFiltro>
+
+        <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:gap-4 lg:contents">
+          <CampoFiltro id="filtro-quartos" label="Quartos">
+            <OpcoesFiltro
+              id="filtro-quartos"
+              compacto
+              value={
+                filtros.quartos === undefined ? "todos" : String(filtros.quartos)
+              }
+              onValueChange={(valor) =>
+                onChange({
+                  quartos: valor === "todos" ? "" : (Number(valor) as QuartosFiltro),
+                })
+              }
+              opcoes={[
+                { value: "todos", label: "Todos" },
+                ...opcoesQuartos().map((quartos) => ({
+                  value: String(quartos),
+                  label: rotuloQuartos(quartos),
+                })),
+              ]}
+            />
+          </CampoFiltro>
+
+          <CampoFiltro id="filtro-metragem" label="Metragem">
+            <OpcoesFiltro
+              id="filtro-metragem"
+              compacto
+              value={filtros.metragem ?? "todas"}
+              onValueChange={(valor) =>
+                onChange({
+                  metragem: valor === "todas" ? "" : (valor as FaixaMetragem),
+                })
+              }
+              opcoes={[
+                { value: "todas", label: "Todas" },
+                ...FAIXAS_METRAGEM.map((faixa) => ({
+                  value: faixa.id,
+                  label: faixa.label,
+                })),
+              ]}
+            />
+          </CampoFiltro>
+        </div>
       </div>
     </section>
   );
 }
 
-const selectClass =
-  "mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm font-medium outline-none transition focus:border-primary";
+function OpcoesFiltro({
+  id,
+  value,
+  onValueChange,
+  opcoes,
+  compacto = false,
+}: {
+  id: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  opcoes: { value: string; label: string }[];
+  compacto?: boolean;
+}) {
+  return (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger
+        id={id}
+        className={cn(
+          "mt-2 h-auto w-full rounded-xl border-border bg-background px-3 py-3 text-sm font-medium shadow-none focus:border-primary focus:ring-0",
+          compacto && "max-sm:px-2.5 max-sm:text-[13px]",
+        )}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {opcoes.map((opcao) => (
+          <SelectItem key={opcao.value} value={opcao.value} className="cursor-pointer">
+            {opcao.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 function CampoFiltro({
   id,
@@ -378,9 +418,14 @@ function CampoFiltro({
   children: ReactNode;
 }) {
   return (
-    <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-      {label}
+    <div>
+      <label
+        htmlFor={id}
+        className="block cursor-pointer text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+      >
+        {label}
+      </label>
       {children}
-    </label>
+    </div>
   );
 }

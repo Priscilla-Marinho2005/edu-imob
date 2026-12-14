@@ -488,35 +488,34 @@ function Index() {
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {visibleReviews.map((review) => (
-              <figure
+              <a
                 key={review.url}
-                className="h-full rounded-3xl bg-card p-8 transition hover:-translate-y-1 hover:shadow-(--shadow-soft)"
+                href={review.url}
+                target="_blank"
+                rel="noreferrer"
+                className="block h-full cursor-pointer rounded-3xl bg-card p-8 transition hover:-translate-y-1 hover:shadow-(--shadow-soft)"
               >
-                <Stars />
+                <figure>
+                  <Stars />
 
-                <blockquote className="mt-4 text-foreground/80">
-                  “{review.text}”
-                </blockquote>
+                  <blockquote className="mt-4 text-foreground/80">
+                    “{review.text}”
+                  </blockquote>
 
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
-                    {review.name[0]}
-                  </span>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
+                      {review.name[0]}
+                    </span>
 
-                  <span className="text-sm font-semibold">
-                    {review.name}
-
-                    <a
-                      href={review.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block text-xs font-normal text-muted-foreground hover:text-primary"
-                    >
-                      via Google
-                    </a>
-                  </span>
-                </figcaption>
-              </figure>
+                    <span className="text-sm font-semibold">
+                      {review.name}
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        via Google
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </a>
             ))}
           </div>
 
@@ -653,7 +652,7 @@ function Index() {
 
             <p className="mt-5 max-w-xs text-sm leading-relaxed">
               Imobiliária especializada em Minha Casa Minha Vida e financiamento
-              imobiliário, com atendimento próximo em Recife - PE.
+              imobiliário, com atendimento em Recife - PE.
             </p>
 
             <div className="mt-6 flex gap-3">
