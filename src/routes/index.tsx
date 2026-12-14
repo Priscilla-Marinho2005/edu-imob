@@ -25,7 +25,10 @@ import {
 } from "../lib/seo";
 
 import logo from "../assets/LOGO-EDU-IMOB-SEM-FUNDO.png";
-import heroCasa from "../assets/hero-casal-imovel.png";
+import heroCasa640 from "../assets/hero-casal-imovel-640.webp";
+import heroCasa960 from "../assets/hero-casal-imovel-960.webp";
+import heroCasa1280 from "../assets/hero-casal-imovel-1280.webp";
+import heroCasa from "../assets/hero-casal-imovel-1792.webp";
 import imovelPina from "../assets/imovel-pina.webp";
 import imovelStudio from "../assets/imovel-studio-recife.webp";
 import imovelBoaViagem from "../assets/imovel-boa-viagem.webp";
@@ -38,16 +41,35 @@ const MAPS =
 
 const INSTAGRAM = "https://www.instagram.com/imobiliaria_eduimob/";
 
+const heroSrcSet = `${heroCasa640} 640w, ${heroCasa960} 960w, ${heroCasa1280} 1280w, ${heroCasa} 1792w`;
+
 export const Route = createFileRoute("/")({
-  head: ({ match }) =>
-    cabecalho({
+  head: ({ match }) => {
+    const tags = cabecalho({
       titulo: "Edu Imob | Minha Casa Minha Vida em Recife",
       descricao: descricaoDaMarca(),
       caminho: "/",
       origem: match.context.origem,
       imagem: heroCasa,
       jsonLd: grafoInicio(match.context.origem, heroCasa),
-    }),
+    });
+
+    return {
+      ...tags,
+      links: [
+        ...tags.links,
+        {
+          rel: "preload",
+          as: "image",
+          href: heroCasa1280,
+          imageSrcSet: heroSrcSet,
+          imageSizes: "100vw",
+          type: "image/webp",
+          fetchPriority: "high",
+        },
+      ],
+    };
+  },
   component: Index,
 });
 
@@ -259,8 +281,13 @@ function Index() {
         className="relative flex min-h-screen items-start overflow-hidden pb-16 pt-28 lg:items-center lg:pb-0 lg:pt-24"
       >
         <img
-          src={heroCasa}
+          src={heroCasa1280}
+          srcSet={heroSrcSet}
+          sizes="100vw"
+          width={1792}
+          height={1008}
           alt="Casal feliz com as chaves do apartamento, na frente do prédio onde vai morar"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover object-[70%_center] lg:object-right"
         />
 
