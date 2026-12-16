@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { PlantaBaixa } from "../components/PlantaBaixa";
+import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import {
@@ -262,6 +263,7 @@ function ImovelPage() {
         </section>
       </main>
 
+      <SiteFooter />
       <WhatsAppFloat />
     </div>
   );

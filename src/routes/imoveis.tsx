@@ -5,10 +5,14 @@ import {
   BedDouble,
   CarFront,
   ChevronDown,
-  ChevronLeft,
   MapPin,
   Ruler,
 } from "lucide-react";
+
+import imovelBoaViagem from "../assets/imovel-boa-viagem.webp";
+import imovelPiedade from "../assets/imovel-piedade.webp";
+import imovelPina from "../assets/imovel-pina.webp";
+import imovelStudio from "../assets/imovel-studio-recife.webp";
 
 import {
   Carousel,
@@ -18,6 +22,7 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "../components/ui/carousel";
+import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import {
   Select,
@@ -72,6 +77,25 @@ type ImoveisSearch = FiltroImoveis;
 
 /* Quantos imóveis aparecem no carrossel antes do botão "Ver mais" */
 const LIMITE_CARROSSEL = 6;
+
+const FOTOS_HERO = [
+  {
+    src: imovelPina,
+    alt: "Sala ilustrativa de apartamento no Pina",
+  },
+  {
+    src: imovelBoaViagem,
+    alt: "Sala ilustrativa de apartamento com vista para o mar em Boa Viagem",
+  },
+  {
+    src: imovelStudio,
+    alt: "Interior ilustrativo de studio no Recife",
+  },
+  {
+    src: imovelPiedade,
+    alt: "Ambiente ilustrativo de apartamento litorâneo em Piedade",
+  },
+] as const;
 
 function lerNumero<T extends number>(
   value: unknown,
@@ -133,19 +157,12 @@ function ImoveisPage() {
   const navigate = useNavigate({ from: "/imoveis" });
   const { tipo } = filtros;
   const lista = filtrarImoveis(filtros);
-  const previewImoveis = lista.slice(0, LIMITE_CARROSSEL);
-  const temMais = lista.length > LIMITE_CARROSSEL;
-  const proximoImovel = lista[LIMITE_CARROSSEL];
+  const destaques = lista.slice(0, LIMITE_CARROSSEL);
   const temFiltro = temAlgumFiltro(filtros);
   const titulo = tipo ? tipoLabel[tipo] : "Todos os imóveis";
   const descricao = descricaoCatalogo(tipo);
-  const [listaCompleta, setListaCompleta] = useState(false);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const filtroAtivo = JSON.stringify(filtros);
-
-  useEffect(() => {
-    setListaCompleta(false);
-  }, [filtroAtivo]);
 
   useEffect(() => {
     const quadro = window.requestAnimationFrame(() => carouselApi?.reInit());
@@ -156,16 +173,9 @@ function ImoveisPage() {
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
       <SiteHeader />
 
-      <main className="mx-auto max-w-7xl px-5 pb-20 pt-32">
-        <Link
-          to="/"
-          hash="imoveis"
-          className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition hover:text-primary"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Voltar
-        </Link>
+      <HeroCatalogo titulo={titulo} descricao={descricao} tipo={tipo} />
 
+      <main className="relative z-10 mx-auto -mt-8 max-w-7xl px-5 pb-20">
         <FiltrosCard
           filtros={filtros}
           temFiltro={temFiltro}
@@ -180,83 +190,155 @@ function ImoveisPage() {
           }}
         />
 
-        <p className="mt-8 text-sm font-semibold uppercase tracking-widest text-brand-orange">
-          Imóveis
-        </p>
-        <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold md:text-5xl">
-          {titulo}
-          <span className="text-brand-orange">.</span>
-        </h1>
-        <p className="mt-4 max-w-xl text-muted-foreground">{descricao}</p>
-
-        <p className="mt-6 text-sm text-muted-foreground">
-          {lista.length === 1
-            ? "1 imóvel"
-            : `${lista.length} imóveis`}
-          {" · "}
-          Imagens ilustrativas. Confirme disponibilidade com um consultor.
-        </p>
-
         {lista.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-muted-foreground">
             Nenhum imóvel com esses filtros. Tente outra combinação ou limpe a busca.
           </p>
-        ) : listaCompleta ? (
-          <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {lista.map((imovel) => (
-              <li key={imovel.id}>
-                <CartaoImovel imovel={imovel} />
-              </li>
-            ))}
-          </ul>
         ) : (
-          <Carousel
-            key={filtroAtivo}
-            setApi={setCarouselApi}
-            opts={{ align: "start" }}
-            className="mt-8 sm:px-16"
-            aria-label="Imóveis em destaque"
-          >
-            <CarouselContent>
-              {previewImoveis.map((imovel) => (
-                <CarouselItem
-                  key={imovel.id}
-                  className="basis-full sm:basis-1/2 lg:basis-1/3"
-                >
-                  <CartaoImovel imovel={imovel} />
-                </CarouselItem>
-              ))}
+          <>
+            <section className="mt-10" aria-labelledby="destaques-titulo">
+              <h2
+                id="destaques-titulo"
+                className="font-display text-2xl font-bold md:text-3xl"
+              >
+                Destaques:
+              </h2>
+              <Carousel
+                key={filtroAtivo}
+                setApi={setCarouselApi}
+                opts={{ align: "start" }}
+                className="mt-6 sm:px-16"
+                aria-label="Destaques"
+              >
+                <CarouselContent>
+                  {destaques.map((imovel) => (
+                    <CarouselItem
+                      key={imovel.id}
+                      className="basis-full sm:basis-1/2 lg:basis-1/3"
+                    >
+                      <CartaoImovel imovel={imovel} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
 
-              {temMais && proximoImovel ? (
-                <CarouselItem
-                  key="ver-mais"
-                  className="basis-full sm:basis-1/2 lg:basis-1/3"
-                >
-                  <CartaoVerMais
-                    imagem={proximoImovel.image}
-                    restantes={lista.length - LIMITE_CARROSSEL}
-                    onClick={() => setListaCompleta(true)}
+                <div className="mt-5 flex justify-center gap-3 sm:pointer-events-none sm:absolute sm:inset-0 sm:mt-0 sm:block">
+                  <CarouselPrevious
+                    aria-label="Destaque anterior"
+                    className="pointer-events-auto static top-auto left-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:left-0 sm:-translate-y-1/2"
                   />
-                </CarouselItem>
-              ) : null}
-            </CarouselContent>
+                  <CarouselNext
+                    aria-label="Próximo destaque"
+                    className="pointer-events-auto static top-auto right-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:right-0 sm:-translate-y-1/2"
+                  />
+                </div>
+              </Carousel>
+            </section>
 
-            <div className="mt-5 flex justify-center gap-3 sm:pointer-events-none sm:absolute sm:inset-0 sm:mt-0 sm:block">
-              <CarouselPrevious
-                aria-label="Imóvel anterior"
-                className="pointer-events-auto static top-auto left-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:left-0 sm:-translate-y-1/2"
-              />
-              <CarouselNext
-                aria-label="Próximo imóvel"
-                className="pointer-events-auto static top-auto right-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:right-0 sm:-translate-y-1/2"
-              />
-            </div>
-          </Carousel>
+            <section className="mt-16" aria-labelledby="lista-titulo">
+              <h2
+                id="lista-titulo"
+                className="font-display text-2xl font-bold md:text-3xl"
+              >
+                Lista completa
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {lista.length === 1 ? "1 imóvel" : `${lista.length} imóveis`}
+              </p>
+              <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {lista.map((imovel) => (
+                  <li key={imovel.id}>
+                    <CartaoImovel imovel={imovel} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
         )}
       </main>
 
+      <SiteFooter />
       <WhatsAppFloat />
     </div>
+  );
+}
+
+const TAGS_HERO: { tipo: TipoImovel; label: string }[] = [
+  { tipo: "mcmv", label: "Minha Casa Minha Vida" },
+  { tipo: "investimento", label: "Investimentos" },
+  { tipo: "leilao", label: "Leilões" },
+];
+
+function HeroCatalogo({
+  titulo,
+  descricao,
+  tipo,
+}: {
+  titulo: string;
+  descricao: string;
+  tipo?: TipoImovel | undefined;
+}) {
+  return (
+    <section className="relative overflow-hidden bg-navy text-navy-foreground">
+      <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-primary/35 blur-3xl" />
+      <div className="pointer-events-none absolute right-1/3 bottom-0 h-56 w-56 rounded-full bg-brand-orange/20 blur-3xl" />
+
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pt-28 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:pt-32 lg:pb-24">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
+            {titulo}
+          </p>
+          <h1 className="mt-3 max-w-xl font-display text-4xl font-bold leading-[1.05] md:text-6xl">
+            Encontre onde você vai morar
+            <span className="text-brand-orange">.</span>
+          </h1>
+          {tipo ? (
+            <p className="mt-5 max-w-lg text-base text-navy-foreground/75 md:text-lg">
+              {descricao}
+            </p>
+          ) : (
+            <p className="mt-5 max-w-lg text-base text-navy-foreground/75 md:text-lg">
+              Apartamentos à venda em Recife e Jaboatão dos Guararapes.
+            </p>
+          )}
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tipos de imóvel">
+            {TAGS_HERO.map((tag) => (
+              <li key={tag.tipo}>
+                <Link
+                  to="/imoveis"
+                  search={{ tipo: tag.tipo }}
+                  aria-current={tipo === tag.tipo ? "page" : undefined}
+                  className={cn(
+                    "inline-flex rounded-full border px-4 py-1.5 text-sm font-semibold transition",
+                    tipo === tag.tipo
+                      ? "border-brand-orange bg-brand-orange text-primary-foreground"
+                      : "border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground hover:border-brand-orange",
+                  )}
+                >
+                  {tag.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {FOTOS_HERO.map((foto, indice) => (
+            <img
+              key={foto.src}
+              src={foto.src}
+              alt={foto.alt}
+              width={640}
+              height={480}
+              fetchPriority={indice === 0 ? "high" : "low"}
+              className={cn(
+                "h-36 w-full rounded-2xl object-cover shadow-(--shadow-soft) sm:h-44 lg:h-52",
+                indice % 2 === 1 && "mt-6 sm:mt-8",
+              )}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -280,9 +362,9 @@ function CartaoImovel({ imovel }: { imovel: Imovel }) {
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <h2 className="font-display text-2xl font-bold leading-tight">
+        <h3 className="font-display text-2xl font-bold leading-tight">
           {imovel.nome}
-        </h2>
+        </h3>
         <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
           <MapPin
             className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange"
@@ -315,31 +397,6 @@ function CartaoImovel({ imovel }: { imovel: Imovel }) {
         </span>
       </div>
     </Link>
-  );
-}
-
-function CartaoVerMais({
-  imagem,
-  restantes,
-  onClick,
-}: {
-  imagem: string;
-  restantes: number;
-  onClick: () => void;
-}) {
-  return (
-    <div className="relative flex h-full min-h-96 items-center justify-center overflow-hidden rounded-3xl">
-      <div className="absolute inset-0" />
-
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={`Ver mais ${restantes} ${restantes === 1 ? "imóvel" : "imóveis"}`}
-        className="relative flex h-35 w-35 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-primary shadow-(--shadow-soft) transition duration-300 hover:border-primary/25"
-      >
-        <span className="font-display text-md font-semibold tracking-wide">Ver mais</span>
-      </button>
-    </div>
   );
 }
 
@@ -432,7 +489,7 @@ function FiltrosCard({
   const maisFiltros = quantidadeMaisFiltros(filtros);
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-6">
+    <section className="rounded-3xl border border-border bg-card p-5 shadow-(--shadow-soft) md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">Filtrar imóveis</h2>
         {temFiltro ? (

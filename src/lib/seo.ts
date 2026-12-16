@@ -26,24 +26,24 @@ export const CONTATO = {
 
 const VIDEOS = [
   {
-    nome: "Estação Atlântico Sul | Vista Mar | Barra de Jangada",
-    url: "https://www.youtube.com/watch?v=mLBqPpNNW9o",
-    miniatura: "https://i.ytimg.com/vi/mLBqPpNNW9o/hqdefault.jpg",
+    nome: "Oportunidade de 1 quarto em Boa Viagem, Recife",
+    url: "https://www.youtube.com/watch?v=HG8iHDMMadw",
+    miniatura: "https://i.ytimg.com/vi/HG8iHDMMadw/hqdefault.jpg",
   },
   {
-    nome: "Tour Edifício Líbano | Studios e rooftop no Recife",
-    url: "https://www.youtube.com/watch?v=RZkBhH3m4o8",
-    miniatura: "https://i.ytimg.com/vi/RZkBhH3m4o8/hqdefault.jpg",
+    nome: "Oportunidade de 2 quartos em Piedade, Jaboatão dos Guararapes",
+    url: "https://www.youtube.com/watch?v=WZwuHBnDe8Y",
+    miniatura: "https://i.ytimg.com/vi/WZwuHBnDe8Y/hqdefault.jpg",
   },
   {
-    nome: "Oceana Piedade | Pré-lançamento de 2 quartos",
+    nome: "Oceana Piedade | Lançamento de 2 quartos",
     url: "https://www.youtube.com/watch?v=7a956PFw3Pw",
     miniatura: "https://i.ytimg.com/vi/7a956PFw3Pw/hqdefault.jpg",
   },
   {
-    nome: "Oportunidade de 1 quarto em Boa Viagem, Recife",
-    url: "https://www.youtube.com/watch?v=HG8iHDMMadw",
-    miniatura: "https://i.ytimg.com/vi/HG8iHDMMadw/hqdefault.jpg",
+    nome: "Edifício Zafira em Casa Amarela, Recife",
+    url: "https://www.youtube.com/watch?v=R5352J_C3vo",
+    miniatura: "https://i.ytimg.com/vi/R5352J_C3vo/hqdefault.jpg",
   },
 ] as const;
 

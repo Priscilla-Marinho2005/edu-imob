@@ -7,12 +7,11 @@ import {
   ChevronRight,
   Gavel,
   Home,
-  MapPin,
-  Phone,
   TrendingUp,
 } from "lucide-react";
 
 import { Reveal } from "../components/Reveal";
+import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
 import type { TipoImovel } from "../lib/imoveis";
@@ -24,7 +23,6 @@ import {
   textoDeAtuacao,
 } from "../lib/seo";
 
-import logo from "../assets/LOGO-EDU-IMOB-SEM-FUNDO.png";
 import heroCasa640 from "../assets/hero-casal-imovel-640.webp";
 import heroCasa960 from "../assets/hero-casal-imovel-960.webp";
 import heroCasa1280 from "../assets/hero-casal-imovel-1280.webp";
@@ -72,25 +70,6 @@ export const Route = createFileRoute("/")({
   },
   component: Index,
 });
-
-/* Logo */
-function Logo({ className = "" }: { className?: string }) {
-  return (
-    <div className={`relative aspect-[1.7] overflow-hidden ${className}`}>
-      <img
-        src={logo}
-        alt="Edu Imob"
-        className="absolute max-w-none"
-        style={{
-          width: "131.5%",
-          left: "-15.8%",
-          top: 0,
-          marginTop: "-31%",
-        }}
-      />
-    </div>
-  );
-}
 
 /* Ícone WhatsApp */
 function WhatsAppIcon({ className = "" }: { className?: string }) {
@@ -707,158 +686,7 @@ function Index() {
         </div>
       </section>
 
-      {/* RODAPÉ */}
-      <footer className="bg-navy text-navy-foreground/70">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.4fr]">
-          {/* Marca */}
-          <div>
-            <Logo className="w-36" />
-
-            <p className="mt-5 max-w-xs text-sm leading-relaxed">
-              Imobiliária especializada em Minha Casa Minha Vida, investimentos
-              e imóveis de leilão, com atendimento em Recife - PE.
-            </p>
-
-            <div className="mt-6 flex gap-3">
-              <a
-                href={WHATS}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="WhatsApp da Edu Imob"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-foreground/20 text-navy-foreground transition hover:border-brand-orange hover:bg-brand-orange hover:text-primary-foreground"
-              >
-                <WhatsAppIcon className="h-5 w-5" />
-              </a>
-
-              <a
-                href={INSTAGRAM}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram da Edu Imob"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-foreground/20 text-navy-foreground transition hover:border-brand-orange hover:bg-brand-orange hover:text-primary-foreground"
-              >
-                <InstagramIcon className="h-5 w-5" />
-              </a>
-            </div>
-          </div>
-
-          {/* Navegação */}
-          <nav aria-label="Rodapé">
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-navy-foreground">
-              Navegação
-            </h3>
-
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <a href="#inicio" className="transition hover:text-navy-foreground">
-                  Início
-                </a>
-              </li>
-              <li>
-                <a href="#imoveis" className="transition hover:text-navy-foreground">
-                  Imóveis
-                </a>
-              </li>
-              <li>
-                <Link to="/imoveis" className="transition hover:text-navy-foreground">
-                  Catálogo
-                </Link>
-              </li>
-              <li>
-                <a href="#perguntas" className="transition hover:text-navy-foreground">
-                  Perguntas
-                </a>
-              </li>
-              <li>
-                <a href="#como" className="transition hover:text-navy-foreground">
-                  Como funciona
-                </a>
-              </li>
-              <li>
-                <a href="#videos" className="transition hover:text-navy-foreground">
-                  Vídeos
-                </a>
-              </li>
-              <li>
-                <a href="#depoimentos" className="transition hover:text-navy-foreground">
-                  Depoimentos
-                </a>
-              </li>
-              <li>
-                <a href="#contato" className="transition hover:text-navy-foreground">
-                  Contato
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          {/* Contato */}
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-navy-foreground">
-              Contato
-            </h3>
-
-            <ul className="mt-5 space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange"
-                  aria-hidden="true"
-                />
-
-                <a
-                  href={MAPS}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition hover:text-navy-foreground"
-                >
-                  Av. Herculano Bandeira, 383 - Pina
-                  <br />
-                  Recife - PE, 51110-131
-                </a>
-              </li>
-
-              <li className="flex items-center gap-3">
-                <Phone
-                  className="h-4 w-4 shrink-0 text-brand-orange"
-                  aria-hidden="true"
-                />
-
-                <a
-                  href="tel:+5581987360578"
-                  className="transition hover:text-navy-foreground"
-                >
-                  (81) 98736-0578
-                </a>
-              </li>
-
-              <li className="flex items-center gap-3">
-                <InstagramIcon className="h-4 w-4 shrink-0 text-brand-orange" />
-
-                <a
-                  href={INSTAGRAM}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition hover:text-navy-foreground"
-                >
-                  @imobiliaria_eduimob
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Barra inferior */}
-        <div className="border-t border-navy-foreground/10">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-6 text-xs md:flex-row">
-            <p>
-              © {new Date().getFullYear()} Imobiliária Edu Imob. Todos os
-              direitos reservados.
-            </p>
-
-            <p>Recife - PE</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
       <WhatsAppFloat />
     </div>
   );
