@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Bath,
@@ -9,54 +9,30 @@ import {
   Ruler,
 } from "lucide-react";
 
+import imovelFallback from "../assets/imovel-pina.webp";
 import { PlantaBaixa } from "../components/PlantaBaixa";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
+import { fetchEmpreendimento, fetchImovel, imovelIdFromSlug } from "../lib/catalog";
+import { cardParaImovel } from "../lib/catalog-imovel";
 import {
-  buscarImovel,
   formatarPreco,
   linkWhatsAppImovel,
   rotuloQuartos,
   tipoLabel,
+  type Imovel,
 } from "../lib/imoveis";
-import {
-  cabecalho,
-  descricaoImovel,
-  grafoImovel,
-  tituloImovel,
-} from "../lib/seo";
+import { cabecalho } from "../lib/seo";
 
 export const Route = createFileRoute("/imoveis_/$id")({
-  loader: ({ params }) => {
-    const imovel = buscarImovel(params.id);
-    if (!imovel) throw notFound();
-    return { imovel };
-  },
-  head: ({ loaderData, match }) => {
-    const imovel = loaderData?.imovel;
-    if (!imovel) {
-      return cabecalho({
-        titulo: "Imóvel | Edu Imob",
-        descricao: "Detalhes do imóvel na Edu Imob, em Recife.",
-        caminho: "/imoveis",
-        origem: match.context.origem,
-        indexar: false,
-      });
-    }
-
-    const imagem = imovel.fotos[0]?.src;
-
-    return cabecalho({
-      titulo: tituloImovel(imovel),
-      descricao: descricaoImovel(imovel),
-      caminho: `/imoveis/${imovel.id}`,
+  head: ({ params, match }) =>
+    cabecalho({
+      titulo: "Imóvel | Edu Imob",
+      descricao: "Detalhes do imóvel na Edu Imob, em Recife.",
+      caminho: `/imoveis/${params.id}`,
       origem: match.context.origem,
-      ...(imagem ? { imagem } : {}),
-      jsonLd: grafoImovel(match.context.origem, imovel),
-    });
-  },
-  notFoundComponent: ImovelNaoEncontrado,
+    }),
   component: ImovelPage,
 });
 
@@ -81,15 +57,55 @@ function ImovelNaoEncontrado() {
 }
 
 function ImovelPage() {
-  const { imovel } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const [imovel, setImovel] = useState<Imovel | null>(null);
+  const [carregando, setCarregando] = useState(true);
   const [fotoAtual, setFotoAtual] = useState(0);
 
   useEffect(() => {
+    let ativo = true;
+    setCarregando(true);
+    setImovel(null);
+    const imovelId = imovelIdFromSlug(id);
+    const pedido = imovelId
+      ? fetchImovel(imovelId).then((card) => cardParaImovel(card, imovelFallback))
+      : fetchEmpreendimento(id).then((card) => cardParaImovel(card, imovelFallback, card));
+
+    pedido
+      .then((item) => {
+        if (ativo) setImovel(item);
+      })
+      .catch(() => {
+        if (ativo) setImovel(null);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
     setFotoAtual(0);
-  }, [imovel.id]);
+  }, [imovel?.id]);
+
+  if (carregando) {
+    return (
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        <SiteHeader />
+        <main className="mx-auto max-w-3xl px-5 pb-24 pt-32 text-center text-muted-foreground">
+          Carregando empreendimento…
+        </main>
+      </div>
+    );
+  }
+
+  if (!imovel) return <ImovelNaoEncontrado />;
 
   const foto = imovel.fotos[fotoAtual] ?? imovel.fotos[0];
-  if (!foto) return null;
+  if (!foto) return <ImovelNaoEncontrado />;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
@@ -239,6 +255,7 @@ function ImovelPage() {
           </dl>
         </section>
 
+        {imovel.plantas.length > 0 ? (
         <section className="mt-14">
           <h2 className="font-display text-2xl font-bold">Plantas baixas</h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -261,6 +278,7 @@ function ImovelPage() {
             ))}
           </ul>
         </section>
+        ) : null}
       </main>
 
       <SiteFooter />

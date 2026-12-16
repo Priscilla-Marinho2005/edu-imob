@@ -33,6 +33,8 @@ import {
 } from "../components/ui/select";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import { cn } from "../lib/utils";
+import { fetchCatalog } from "../lib/catalog";
+import { cardParaImovel } from "../lib/catalog-imovel";
 import {
   FAIXAS_METRAGEM,
   FAIXAS_PRECO,
@@ -156,7 +158,30 @@ function ImoveisPage() {
   const filtros = Route.useSearch();
   const navigate = useNavigate({ from: "/imoveis" });
   const { tipo } = filtros;
-  const lista = filtrarImoveis(filtros);
+  const [catalogo, setCatalogo] = useState<Imovel[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    fetchCatalog()
+      .then((resposta) => {
+        if (!ativo) return;
+        const cards = [...resposta.empreendimentos, ...resposta.imoveis];
+        setCatalogo(cards.map((card) => cardParaImovel(card, imovelPina)));
+      })
+      .catch(() => {
+        if (ativo) setErro("Não foi possível carregar os empreendimentos agora.");
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const lista = filtrarImoveis(filtros, catalogo);
   const destaques = lista.slice(0, LIMITE_CARROSSEL);
   const temFiltro = temAlgumFiltro(filtros);
   const titulo = tipo ? tipoLabel[tipo] : "Todos os imóveis";
@@ -190,7 +215,15 @@ function ImoveisPage() {
           }}
         />
 
-        {lista.length === 0 ? (
+        {carregando ? (
+          <p className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-muted-foreground">
+            Carregando empreendimentos…
+          </p>
+        ) : erro ? (
+          <p className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-muted-foreground">
+            {erro}
+          </p>
+        ) : lista.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-muted-foreground">
             Nenhum imóvel com esses filtros. Tente outra combinação ou limpe a busca.
           </p>

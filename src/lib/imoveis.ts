@@ -562,8 +562,8 @@ function dentroDaFaixa(
   return valor > faixa.min && valor <= faixa.max;
 }
 
-export function filtrarImoveis(filtro: FiltroImoveis = {}) {
-  return imoveis.filter((imovel) => {
+export function filtrarImoveis(filtro: FiltroImoveis = {}, lista: Imovel[] = imoveis) {
+  return lista.filter((imovel) => {
     if (filtro.tipo && imovel.tipo !== filtro.tipo) return false;
     if (filtro.regiao && imovel.regiao !== filtro.regiao) return false;
     if (filtro.quartos !== undefined && imovel.quartos !== filtro.quartos) {
