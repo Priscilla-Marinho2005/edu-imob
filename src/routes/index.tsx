@@ -5,8 +5,13 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  BedDouble,
+  Building2,
   Gavel,
   Home,
+  KeyRound,
+  MapPin,
+  Sun,
   TrendingUp,
 } from "lucide-react";
 
@@ -14,6 +19,7 @@ import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
+import { fetchCatalog, type CategoriaPublica } from "../lib/catalog";
 import type { TipoImovel } from "../lib/imoveis";
 import {
   cabecalho,
@@ -225,9 +231,33 @@ function Stars() {
   );
 }
 
+const ICONE_CATEGORIA: Record<string, typeof Home> = {
+  home: Home,
+  trending: TrendingUp,
+  gavel: Gavel,
+  building: Building2,
+  key: KeyRound,
+  map: MapPin,
+  bed: BedDouble,
+  sun: Sun,
+};
+
 function Index() {
   const [start, setStart] = useState(0);
   const [perPage, setPerPage] = useState(3);
+  const [categoriasApi, setCategoriasApi] = useState<CategoriaPublica[]>([]);
+
+  useEffect(() => {
+    let ativo = true;
+    fetchCatalog()
+      .then((resposta) => {
+        if (ativo) setCategoriasApi(resposta.categorias ?? []);
+      })
+      .catch(() => undefined);
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   /* 1 depoimento no mobile, 3 a partir de 768px */
   useEffect(() => {
@@ -371,7 +401,24 @@ function Index() {
           </p>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {categories.map((category, index) => {
+            {(categoriasApi.length > 0
+              ? categoriasApi.map((item) => ({
+                  name: item.nome,
+                  description: item.descricao,
+                  icon: ICONE_CATEGORIA[item.icone] ?? Home,
+                  image: item.capaUrl || imovelPina,
+                  alt: item.nome,
+                  search: { categoria: item.slug } as const,
+                }))
+              : categories.map((item) => ({
+                  name: item.name,
+                  description: item.description,
+                  icon: item.icon,
+                  image: item.image,
+                  alt: item.alt,
+                  search: { tipo: item.tipo } as const,
+                }))
+            ).map((category, index) => {
               const Icon = category.icon;
 
               return (
@@ -382,7 +429,7 @@ function Index() {
                 >
                   <Link
                     to="/imoveis"
-                    search={{ tipo: category.tipo }}
+                    search={category.search}
                     aria-label={`Ver imóveis: ${category.name}`}
                     className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
                   >

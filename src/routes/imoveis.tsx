@@ -111,6 +111,7 @@ export const Route = createFileRoute("/imoveis")({
   validateSearch: (search: Record<string, unknown>): ImoveisSearch => {
     const filtros: ImoveisSearch = {};
     const tipo = search["tipo"];
+    const categoria = search["categoria"];
     const regiao = search["regiao"];
     const metragem = search["metragem"];
     const quartos = lerNumero(search["quartos"], isQuartosFiltro);
@@ -119,6 +120,7 @@ export const Route = createFileRoute("/imoveis")({
     const varanda = search["varanda"];
     const preco = search["preco"];
 
+    if (typeof categoria === "string" && categoria.trim()) filtros.categoria = categoria.trim();
     if (isTipoImovel(tipo)) filtros.tipo = tipo;
     if (isRegiao(regiao)) filtros.regiao = regiao;
     if (isFaixaMetragem(metragem)) filtros.metragem = metragem;
@@ -159,6 +161,7 @@ function ImoveisPage() {
   const navigate = useNavigate({ from: "/imoveis" });
   const { tipo } = filtros;
   const [catalogo, setCatalogo] = useState<Imovel[]>([]);
+  const [categorias, setCategorias] = useState<{ slug: string; nome: string }[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -168,6 +171,12 @@ function ImoveisPage() {
       .then((resposta) => {
         if (!ativo) return;
         const cards = [...resposta.empreendimentos, ...resposta.imoveis];
+        setCategorias(
+          (resposta.categorias ?? []).map((item) => ({
+            slug: item.slug,
+            nome: item.nome,
+          })),
+        );
         setCatalogo(cards.map((card) => cardParaImovel(card, imovelPina)));
       })
       .catch(() => {
@@ -198,7 +207,13 @@ function ImoveisPage() {
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
       <SiteHeader />
 
-      <HeroCatalogo titulo={titulo} descricao={descricao} tipo={tipo} />
+      <HeroCatalogo
+        titulo={titulo}
+        descricao={descricao}
+        tipo={tipo}
+        categorias={categorias}
+        categoriaAtual={filtros.categoria}
+      />
 
       <main className="relative z-10 mx-auto -mt-8 max-w-7xl px-5 pb-20">
         <FiltrosCard
@@ -305,10 +320,14 @@ function HeroCatalogo({
   titulo,
   descricao,
   tipo,
+  categorias,
+  categoriaAtual,
 }: {
   titulo: string;
   descricao: string;
   tipo?: TipoImovel | undefined;
+  categorias: { slug: string; nome: string }[];
+  categoriaAtual?: string | undefined;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy text-navy-foreground">
@@ -333,16 +352,34 @@ function HeroCatalogo({
               Apartamentos à venda em Recife e Jaboatão dos Guararapes.
             </p>
           )}
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tipos de imóvel">
-            {TAGS_HERO.map((tag) => (
-              <li key={tag.tipo}>
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Categorias">
+            {(categorias.length > 0
+              ? categorias.map((tag) => ({
+                  id: tag.slug,
+                  label: tag.nome,
+                  categoria: tag.slug,
+                  tipo: undefined as TipoImovel | undefined,
+                }))
+              : TAGS_HERO.map((tag) => ({
+                  id: tag.tipo,
+                  label: tag.label,
+                  categoria: undefined as string | undefined,
+                  tipo: tag.tipo,
+                }))
+            ).map((tag) => (
+              <li key={tag.id}>
                 <Link
                   to="/imoveis"
-                  search={{ tipo: tag.tipo }}
-                  aria-current={tipo === tag.tipo ? "page" : undefined}
+                  search={tag.categoria ? { categoria: tag.categoria } : { tipo: tag.tipo }}
+                  aria-current={
+                    (tag.categoria && categoriaAtual === tag.categoria) ||
+                    (!tag.categoria && tipo === tag.tipo)
+                      ? "page"
+                      : undefined
+                  }
                   className={cn(
                     "inline-flex rounded-full border px-4 py-1.5 text-sm font-semibold transition",
-                    tipo === tag.tipo
+                    (tag.categoria ? categoriaAtual === tag.categoria : tipo === tag.tipo)
                       ? "border-brand-orange bg-brand-orange text-primary-foreground"
                       : "border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground hover:border-brand-orange",
                   )}

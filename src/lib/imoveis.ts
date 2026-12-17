@@ -152,6 +152,7 @@ type ImovelBase = {
 };
 
 export type Imovel = ImovelBase & {
+  categoriaSlug?: string | null;
   descricao: string;
   banheiros: number;
   suites: number;
@@ -542,6 +543,7 @@ export function buscarImovel(id: string) {
 }
 
 export type FiltroImoveis = {
+  categoria?: string;
   tipo?: TipoImovel;
   regiao?: Regiao;
   quartos?: QuartosFiltro;
@@ -564,6 +566,7 @@ function dentroDaFaixa(
 
 export function filtrarImoveis(filtro: FiltroImoveis = {}, lista: Imovel[] = imoveis) {
   return lista.filter((imovel) => {
+    if (filtro.categoria && imovel.categoriaSlug !== filtro.categoria) return false;
     if (filtro.tipo && imovel.tipo !== filtro.tipo) return false;
     if (filtro.regiao && imovel.regiao !== filtro.regiao) return false;
     if (filtro.quartos !== undefined && imovel.quartos !== filtro.quartos) {

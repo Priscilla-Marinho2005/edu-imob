@@ -24,11 +24,23 @@ export type CatalogCard = {
   empreendimentoId?: string | null;
   empreendimentoNome?: string | null;
   empreendimentoSlug?: string | null;
+  categoriaSlug?: string | null;
+  categoriaNome?: string | null;
+};
+
+export type CategoriaPublica = {
+  id: string;
+  nome: string;
+  slug: string;
+  descricao: string;
+  icone: string;
+  capaUrl: string | null;
 };
 
 export type CatalogResponse = {
   tenantSlug: string;
   imobiliaria: string;
+  categorias?: CategoriaPublica[];
   empreendimentos: CatalogCard[];
   imoveis: CatalogCard[];
 };

@@ -62,6 +62,7 @@ export function cardParaImovel(
   );
   const base = {
     id: card.slug,
+    categoriaSlug: card.categoriaSlug ?? null,
     nome: card.nome,
     tipo,
     regiao: regiaoDe(cidade, bairro),
