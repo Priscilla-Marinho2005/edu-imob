@@ -82,36 +82,66 @@ export type PerguntaFrequente = {
 };
 
 export function perguntasFrequentes(): PerguntaFrequente[] {
-  const mcmv = imoveis.filter((imovel) => imovel.tipo === "mcmv");
-  const investimentos = imoveis.filter((imovel) => imovel.tipo === "investimento");
-  const leiloes = imoveis.filter((imovel) => imovel.tipo === "leilao");
-
   return [
     {
-      pergunta: "Onde fica a Edu Imob?",
-      resposta: `O escritório fica na ${enderecoCompleto()}. O atendimento também é pelo WhatsApp ${CONTATO.telefoneExibicao}.`,
-    },
-    {
-      pergunta: "A Edu Imob trabalha com Minha Casa Minha Vida?",
-      resposta: `Sim. A imobiliária apresenta apartamentos do Minha Casa Minha Vida em ${unirLista(unicos(mcmv.map((imovel) => imovel.bairro)))}, Recife, e acompanha a simulação de subsídio, entrada e parcelas com financiamento pela Caixa.`,
-    },
-    {
-      pergunta: "Quais tipos de imóvel a Edu Imob oferece?",
-      resposta: `Apartamentos do Minha Casa Minha Vida em ${unirLista(unicos(mcmv.map((imovel) => imovel.bairro)))}, imóveis para investimento em ${unirLista(unicos(investimentos.map((imovel) => imovel.bairro)))} e imóveis de leilão em ${unirLista(unicos(leiloes.map((imovel) => imovel.bairro)))}.`,
-    },
-    {
-      pergunta: "Em quais bairros a Edu Imob apresenta imóveis?",
-      resposta: textoDeAtuacao(),
-    },
-    {
-      pergunta: "Como funciona a compra com a Edu Imob?",
+      pergunta: "Quem pode comprar pelo Minha Casa Minha Vida?",
       resposta:
-        "São quatro etapas: uma conversa para entender perfil e renda, a simulação de subsídio, entrada e parcelas, a organização da documentação enviada ao banco e a entrega das chaves depois do contrato.",
+        "Famílias com renda dentro das faixas do programa e sem imóvel próprio. A gente confirma seu enquadramento na consultoria gratuita.",
     },
     {
-      pergunta: "As fotos do site mostram o imóvel pronto?",
+      pergunta: "Quanto consigo de subsídio?",
       resposta:
-        "Não. As fotos e as plantas são ilustrativas. Disponibilidade, acabamento e medidas precisam ser confirmados com um consultor da Edu Imob.",
+        "Depende da sua renda e do imóvel. Em Pernambuco, o Morar Bem pode somar ao benefício federal. Fazemos sua simulação gratuita, sem promessa vazia.",
+    },
+    {
+      pergunta: "Preciso ter entrada guardada?",
+      resposta:
+        "Nem sempre tudo de uma vez. Entrada pode usar FGTS, subsídio e parcelamento na obra. Montamos o plano que cabe no seu bolso.",
+    },
+    {
+      pergunta: "Preciso ter renda comprovada?",
+      resposta:
+        "Sim: carteira assinada, contracheque, extratos bancários, pró-labore ou imposto de renda. Bolsa Família não conta como renda para financiamento.",
+    },
+    {
+      pergunta: "Posso juntar renda com outra pessoa?",
+      resposta:
+        "Pode, com cônjuge, familiares e até sem parentesco, conforme o banco. Isso aumenta seu poder de compra.",
+    },
+    {
+      pergunta: "Posso usar meu FGTS?",
+      resposta:
+        "Se tiver saldo e atender às regras, sim. Ele ajuda na entrada e reduz o financiamento.",
+    },
+    {
+      pergunta: "A consultoria é paga?",
+      resposta:
+        "Não, é gratuita. Nossa remuneração vem da construtora ou do vendedor e nunca muda a recomendação que fazemos para você.",
+    },
+    {
+      pergunta: "Vocês são de uma construtora só?",
+      resposta:
+        "Não. Somos imobiliária e trabalhamos com várias construtoras e imóveis usados, para indicar o melhor para o seu perfil.",
+    },
+    {
+      pergunta: "Trabalham com usados e leilão?",
+      resposta:
+        "Sim, além dos lançamentos. Em todos os casos, primeiro entendemos você, depois indicamos.",
+    },
+    {
+      pergunta: "Quanto tempo leva a compra?",
+      resposta:
+        "Com a documentação completa, em geral algumas semanas até a assinatura. Você sempre sabe o próximo passo.",
+    },
+    {
+      pergunta: "Depois de assinar, vocês somem?",
+      resposta:
+        "Não. Acompanhamos financiamento, obra, vistoria e entrega das chaves. Não vendemos imóveis, ajudamos você a tomar a melhor decisão.",
+    },
+    {
+      pergunta: "Como começo?",
+      resposta:
+        "Chama no WhatsApp, conta seu momento e fazemos seu diagnóstico e simulação gratuita, sem compromisso.",
     },
   ];
 }

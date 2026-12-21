@@ -546,6 +546,7 @@ export type FiltroImoveis = {
   categoria?: string;
   tipo?: TipoImovel;
   regiao?: Regiao;
+  localidade?: string;
   quartos?: QuartosFiltro;
   metragem?: FaixaMetragem;
   vagas?: VagasFiltro;
@@ -553,6 +554,33 @@ export type FiltroImoveis = {
   varanda?: VarandaFiltro;
   preco?: FaixaPreco;
 };
+
+export function isLocalidade(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export function normalizarLocalidade(value: string) {
+  return value.trim().toLocaleLowerCase("pt-BR");
+}
+
+export function rotuloLocalidade(value: string) {
+  if (value !== value.toLocaleUpperCase("pt-BR")) return value;
+  return value
+    .toLocaleLowerCase("pt-BR")
+    .replace(/(^|[\s-])\S/g, (letra) => letra.toLocaleUpperCase("pt-BR"));
+}
+
+export function opcoesLocalidade(
+  lista: { bairro?: string | null; cidade?: string | null; localidade?: string | null }[] = imoveis,
+) {
+  return [
+    ...new Set(
+      lista
+        .map((item) => (item.bairro || item.localidade || item.cidade || "").trim())
+        .filter((local) => local && local !== "Bairro a confirmar"),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
 
 function dentroDaFaixa(
   valor: number,
@@ -569,6 +597,13 @@ export function filtrarImoveis(filtro: FiltroImoveis = {}, lista: Imovel[] = imo
     if (filtro.categoria && imovel.categoriaSlug !== filtro.categoria) return false;
     if (filtro.tipo && imovel.tipo !== filtro.tipo) return false;
     if (filtro.regiao && imovel.regiao !== filtro.regiao) return false;
+    if (filtro.localidade) {
+      const alvo = normalizarLocalidade(filtro.localidade);
+      const combina =
+        normalizarLocalidade(imovel.bairro) === alvo ||
+        normalizarLocalidade(imovel.cidade) === alvo;
+      if (!combina) return false;
+    }
     if (filtro.quartos !== undefined && imovel.quartos !== filtro.quartos) {
       return false;
     }

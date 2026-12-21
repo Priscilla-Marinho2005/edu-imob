@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
 
 import logo from "../assets/LOGO-EDU-IMOB-SEM-FUNDO.png";
+import logoZone from "../assets/logoZoneBranca.png";
 
 const WHATS =
   "https://wa.me/5581987360578?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20im%C3%B3veis.";
@@ -12,6 +13,8 @@ const MAPS =
 const INSTAGRAM = "https://www.instagram.com/imobiliaria_eduimob/";
 
 const YOUTUBE = "https://www.youtube.com/@ImoveisEduImob";
+
+const TIKTOK = "https://www.tiktok.com/@edu_imob";
 
 const secoes = [
   { hash: "inicio", label: "Início" },
@@ -57,6 +60,14 @@ function YouTubeIcon({ className = "" }: { className?: string }) {
   );
 }
 
+function TikTokIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.77a8.2 8.2 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z" />
+    </svg>
+  );
+}
+
 function InstagramIcon({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -88,6 +99,16 @@ export function SiteFooter() {
             e imóveis de leilão, com atendimento em Recife - PE.
           </p>
 
+          <p className="mt-3 text-xs font-medium tracking-[0.16em] text-navy-foreground/80">
+            CRECI 23201J
+          </p>
+
+          <p className="mt-2 text-xs leading-relaxed text-navy-foreground/70">
+            Edu Imóveis LTDA
+            <br />
+            CNPJ 60.588.421/0001-07
+          </p>
+
           <div className="mt-6 flex gap-3">
             <a
               href={WHATS}
@@ -117,6 +138,16 @@ export function SiteFooter() {
               className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-foreground/20 text-navy-foreground transition hover:border-brand-orange hover:bg-brand-orange hover:text-primary-foreground"
             >
               <YouTubeIcon className="h-5 w-5" />
+            </a>
+
+            <a
+              href={TIKTOK}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="TikTok da Edu Imob"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-foreground/20 text-navy-foreground transition hover:border-brand-orange hover:bg-brand-orange hover:text-primary-foreground"
+            >
+              <TikTokIcon className="h-5 w-5" />
             </a>
           </div>
         </div>
@@ -200,6 +231,32 @@ export function SiteFooter() {
                 @imobiliaria_eduimob
               </a>
             </li>
+
+            <li className="flex items-center gap-3">
+              <YouTubeIcon className="h-4 w-4 shrink-0 text-brand-orange" />
+
+              <a
+                href={YOUTUBE}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-navy-foreground"
+              >
+                @ImoveisEduImob
+              </a>
+            </li>
+
+            <li className="flex items-center gap-3">
+              <TikTokIcon className="h-4 w-4 shrink-0 text-brand-orange" />
+
+              <a
+                href={TIKTOK}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-navy-foreground"
+              >
+                @edu_imob
+              </a>
+            </li>
           </ul>
         </div>
       </div>
@@ -207,11 +264,26 @@ export function SiteFooter() {
       <div className="border-t border-navy-foreground/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-6 text-xs md:flex-row">
           <p>
-            © {new Date().getFullYear()} Imobiliária Edu Imob. Todos os direitos
+            © {new Date().getFullYear()} Edu Imóveis LTDA. Todos os direitos
             reservados.
           </p>
 
-          <p>Recife - PE</p>
+          <a
+            href="https://www.zoneconnection.com.br/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 transition hover:text-navy-foreground"
+          >
+            Criado por
+            <img
+              src={logoZone}
+              alt=""
+              width={1064}
+              height={1141}
+              className="h-4 w-auto"
+            />
+            Zone Connection
+          </a>
         </div>
       </div>
     </footer>

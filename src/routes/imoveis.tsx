@@ -41,13 +41,16 @@ import {
   filtrarImoveis,
   isFaixaMetragem,
   isFaixaPreco,
+  isLocalidade,
   isQuartosFiltro,
   isRegiao,
   isSuitesFiltro,
   isTipoImovel,
   isVagasFiltro,
   isVarandaFiltro,
+  opcoesLocalidade,
   opcoesQuartos,
+  rotuloLocalidade,
   opcoesSuites,
   opcoesVagas,
   REGIOES,
@@ -113,6 +116,7 @@ export const Route = createFileRoute("/imoveis")({
     const tipo = search["tipo"];
     const categoria = search["categoria"];
     const regiao = search["regiao"];
+    const localidade = search["localidade"];
     const metragem = search["metragem"];
     const quartos = lerNumero(search["quartos"], isQuartosFiltro);
     const vagas = lerNumero(search["vagas"], isVagasFiltro);
@@ -123,6 +127,7 @@ export const Route = createFileRoute("/imoveis")({
     if (typeof categoria === "string" && categoria.trim()) filtros.categoria = categoria.trim();
     if (isTipoImovel(tipo)) filtros.tipo = tipo;
     if (isRegiao(regiao)) filtros.regiao = regiao;
+    if (isLocalidade(localidade)) filtros.localidade = localidade.trim();
     if (isFaixaMetragem(metragem)) filtros.metragem = metragem;
     if (quartos !== undefined) filtros.quartos = quartos;
     if (vagas !== undefined) filtros.vagas = vagas;
@@ -133,10 +138,11 @@ export const Route = createFileRoute("/imoveis")({
     return filtros;
   },
   head: ({ match }) => {
-    const { tipo, regiao, quartos, metragem, vagas, suites, varanda, preco } =
+    const { tipo, regiao, localidade, quartos, metragem, vagas, suites, varanda, preco } =
       match.search;
     const indexar =
       !regiao &&
+      !localidade &&
       quartos === undefined &&
       !metragem &&
       vagas === undefined &&
@@ -219,6 +225,7 @@ function ImoveisPage() {
         <FiltrosCard
           filtros={filtros}
           temFiltro={temFiltro}
+          localidades={opcoesLocalidade(catalogo)}
           onChange={(parcial) => {
             navigate({
               search: (anterior) => aplicarFiltro(anterior, parcial),
@@ -473,6 +480,7 @@ function CartaoImovel({ imovel }: { imovel: Imovel }) {
 type ParcialFiltro = {
   tipo?: TipoImovel | "";
   regiao?: Regiao | "";
+  localidade?: string;
   quartos?: QuartosFiltro | "";
   metragem?: FaixaMetragem | "";
   vagas?: VagasFiltro | "";
@@ -491,6 +499,10 @@ function aplicarFiltro(anterior: ImoveisSearch, parcial: ParcialFiltro): Imoveis
   if ("regiao" in parcial) {
     if (parcial.regiao) proximo.regiao = parcial.regiao;
     else delete proximo.regiao;
+  }
+  if ("localidade" in parcial) {
+    if (parcial.localidade) proximo.localidade = parcial.localidade;
+    else delete proximo.localidade;
   }
   if ("quartos" in parcial) {
     if (parcial.quartos === "") delete proximo.quartos;
@@ -524,6 +536,7 @@ function temAlgumFiltro(filtros: ImoveisSearch) {
   return (
     Boolean(filtros.tipo) ||
     Boolean(filtros.regiao) ||
+    Boolean(filtros.localidade) ||
     filtros.quartos !== undefined ||
     Boolean(filtros.metragem) ||
     filtros.vagas !== undefined ||
@@ -545,11 +558,13 @@ function quantidadeMaisFiltros(filtros: ImoveisSearch) {
 function FiltrosCard({
   filtros,
   temFiltro,
+  localidades,
   onChange,
   onLimpar,
 }: {
   filtros: ImoveisSearch;
   temFiltro: boolean;
+  localidades: string[];
   onChange: (parcial: ParcialFiltro) => void;
   onLimpar: () => void;
 }) {
@@ -574,6 +589,25 @@ function FiltrosCard({
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CampoFiltro id="filtro-localidade" label="Localidade">
+          <OpcoesFiltro
+            id="filtro-localidade"
+            value={filtros.localidade ?? "todas"}
+            onValueChange={(valor) =>
+              onChange({ localidade: valor === "todas" ? "" : valor })
+            }
+            opcoes={[
+              { value: "todas", label: "Todas" },
+              ...[...new Set([...(filtros.localidade ? [filtros.localidade] : []), ...localidades])].map(
+                (localidade) => ({
+                  value: localidade,
+                  label: rotuloLocalidade(localidade),
+                }),
+              ),
+            ]}
+          />
+        </CampoFiltro>
+
         <CampoFiltro id="filtro-categoria" label="Categoria">
           <OpcoesFiltro
             id="filtro-categoria"

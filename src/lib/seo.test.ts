@@ -22,15 +22,17 @@ describe("SEO e GEO da Edu Imob", () => {
     expect(descricaoDaMarca().length).toBeLessThanOrEqual(160);
   });
 
-  it("responde onde fica a imobiliária e o que ela vende", () => {
-    const texto = perguntasFrequentes()
+  it("responde as perguntas frequentes da compra", () => {
+    const perguntas = perguntasFrequentes();
+    const texto = perguntas
       .map((item) => `${item.pergunta} ${item.resposta}`)
       .join(" ");
 
-    expect(texto).toContain("51110-131");
+    expect(perguntas).toHaveLength(12);
     expect(texto).toContain("Minha Casa Minha Vida");
-    expect(texto).toContain("Boa Viagem");
-    expect(texto).toContain("ilustrativas");
+    expect(texto).toContain("FGTS");
+    expect(texto).toContain("WhatsApp");
+    expect(texto).toContain("consultoria gratuita");
   });
 
   it("dá um título próprio para cada categoria indexável", () => {

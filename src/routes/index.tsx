@@ -15,12 +15,17 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { HeroFiltro } from "../components/HeroFiltro";
 import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
-import { fetchCatalog, type CategoriaPublica } from "../lib/catalog";
-import type { TipoImovel } from "../lib/imoveis";
+import {
+  fetchCatalog,
+  type CatalogCard,
+  type CategoriaPublica,
+} from "../lib/catalog";
+import { imoveis, opcoesLocalidade, type TipoImovel } from "../lib/imoveis";
 import {
   cabecalho,
   descricaoDaMarca,
@@ -29,13 +34,15 @@ import {
   textoDeAtuacao,
 } from "../lib/seo";
 
-import heroCasa640 from "../assets/hero-casal-imovel-640.webp";
-import heroCasa960 from "../assets/hero-casal-imovel-960.webp";
-import heroCasa1280 from "../assets/hero-casal-imovel-1280.webp";
-import heroCasa from "../assets/hero-casal-imovel-1792.webp";
+import heroCasa640 from "../assets/capa-site-edu-imob-640.webp";
+import heroCasa960 from "../assets/capa-site-edu-imob-960.webp";
+import heroCasa1280 from "../assets/capa-site-edu-imob-1280.webp";
+import heroCasa from "../assets/capa-site-edu-imob-1792.webp";
+import logoEducar from "../assets/educar.png";
 import imovelPina from "../assets/imovel-pina.webp";
 import imovelStudio from "../assets/imovel-studio-recife.webp";
 import imovelBoaViagem from "../assets/imovel-boa-viagem.webp";
+import imovelPiedade from "../assets/imovel-piedade.webp";
 
 const WHATS =
   "https://wa.me/5581987360578?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20im%C3%B3veis.";
@@ -190,15 +197,14 @@ const categories: {
 
 function Perguntas() {
   return (
-    <section id="perguntas" className="border-t border-border py-28">
+    <section id="perguntas" className="border-t border-border pt-28">
       <div className="mx-auto max-w-3xl px-5">
         <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
           Perguntas frequentes
         </p>
         <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">
-          A Edu Imob, em poucas respostas.
+          A Edu Imob tira suas dúvidas.
         </h2>
-        <p className="mt-4 text-muted-foreground">{descricaoDaMarca()}</p>
 
         <div className="mt-10 divide-y divide-border rounded-3xl border border-border bg-card">
           {perguntasFrequentes().map((item) => (
@@ -231,6 +237,113 @@ function Stars() {
   );
 }
 
+const passosEducar = [
+  {
+    numero: "01",
+    titulo: "Entender você",
+    texto: "Você chama no WhatsApp e conta o que procura. Sem compromisso.",
+  },
+  {
+    numero: "02",
+    titulo: "Descobrir seu cenário",
+    texto: "Calculamos renda, FGTS, subsídio, entrada e parcela.",
+  },
+  {
+    numero: "03",
+    titulo: "Unir ao imóvel certo",
+    texto:
+      "Indicamos a opção que cabe na sua vida. Comissão nunca muda a recomendação.",
+  },
+  {
+    numero: "04",
+    titulo: "Avançar juntos",
+    texto: "Cuidamos da papelada e seguimos com você até as chaves.",
+  },
+] as const;
+
+function MetodoEducar() {
+  return (
+    <section
+      id="metodo"
+      className="relative overflow-hidden bg-navy py-28 text-navy-foreground"
+    >
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 animate-drift rounded-full bg-brand-orange/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-primary/25 blur-3xl" />
+
+      <div className="relative mx-auto max-w-6xl px-5">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <Reveal>
+            <div
+              className="relative mx-auto w-full max-w-xl overflow-hidden"
+              style={{ aspectRatio: "1638 / 509" }}
+            >
+              <img
+                src={logoEducar}
+                alt="Método EDUCAR"
+                width={2000}
+                height={2000}
+                loading="lazy"
+                className="absolute max-w-none"
+                style={{
+                  width: "122.1%",
+                  left: "-11.05%",
+                  top: "-147.54%",
+                }}
+              />
+            </div>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
+              Método EDUCAR
+            </p>
+
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight">
+              Não vendemos apenas imóveis. 
+              <br />
+              Ajudamos você a tomar a melhor
+              decisão.
+            </h2>
+
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy-foreground/75">
+              Na Edu Imob, tudo começa pelo Método EDUCAR: primeiro entendemos
+              você, depois indicamos o imóvel certo para a sua realidade.
+            </p>
+          </Reveal>
+        </div>
+
+        <Reveal className="mt-20">
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
+            Como funciona
+          </p>
+        </Reveal>
+
+        <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {passosEducar.map((passo, index) => (
+            <li key={passo.numero} className="h-full">
+              <Reveal delay={index * 100} className="h-full">
+                <div className="h-full border-t border-navy-foreground/20 pt-6">
+                  <span className="font-display text-sm font-semibold tracking-widest text-brand-orange">
+                    {passo.numero}
+                  </span>
+
+                  <h3 className="mt-3 font-display text-xl font-semibold">
+                    {passo.titulo}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-navy-foreground/70">
+                    {passo.texto}
+                  </p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 const ICONE_CATEGORIA: Record<string, typeof Home> = {
   home: Home,
   trending: TrendingUp,
@@ -242,16 +355,72 @@ const ICONE_CATEGORIA: Record<string, typeof Home> = {
   sun: Sun,
 };
 
+function textoDaCategoria(item: CategoriaPublica) {
+  return `${item.slug} ${item.nome} ${item.icone}`
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+}
+
+function imagemDaCategoria(item: CategoriaPublica, catalogo: CatalogCard[]) {
+  const texto = textoDaCategoria(item);
+
+  if (texto.includes("mcmv") || texto.includes("minha casa") || item.icone === "home") {
+    return imovelPina;
+  }
+
+  if (texto.includes("invest") || item.icone === "trending") {
+    return imovelStudio;
+  }
+
+  if (texto.includes("leil") || item.icone === "gavel") {
+    return imovelBoaViagem;
+  }
+
+  const fotoDoCatalogo = catalogo.find(
+    (card) => card.categoriaSlug === item.slug && card.imagens[0],
+  )?.imagens[0];
+
+  return fotoDoCatalogo || imovelPiedade;
+}
+
+function altDaCategoria(item: CategoriaPublica) {
+  const texto = textoDaCategoria(item);
+
+  if (texto.includes("mcmv") || texto.includes("minha casa") || item.icone === "home") {
+    return "Sala ilustrativa de apartamento compacto e acolhedor do Minha Casa Minha Vida";
+  }
+
+  if (texto.includes("invest") || item.icone === "trending") {
+    return "Interior ilustrativo de studio moderno, ideal para investimento";
+  }
+
+  if (texto.includes("leil") || item.icone === "gavel") {
+    return "Sala ilustrativa de apartamento usado à venda em leilão";
+  }
+
+  return `Imóvel da categoria ${item.nome}`;
+}
+
 function Index() {
   const [start, setStart] = useState(0);
   const [perPage, setPerPage] = useState(3);
   const [categoriasApi, setCategoriasApi] = useState<CategoriaPublica[]>([]);
+  const [catalogoApi, setCatalogoApi] = useState<CatalogCard[]>([]);
+  const [localidades, setLocalidades] = useState(() => opcoesLocalidade(imoveis));
 
   useEffect(() => {
     let ativo = true;
     fetchCatalog()
       .then((resposta) => {
-        if (ativo) setCategoriasApi(resposta.categorias ?? []);
+        if (!ativo) return;
+        setCategoriasApi(resposta.categorias ?? []);
+        setCatalogoApi([...resposta.empreendimentos, ...resposta.imoveis]);
+        const opcoes = opcoesLocalidade([
+          ...resposta.empreendimentos,
+          ...resposta.imoveis,
+        ]);
+        if (opcoes.length > 0) setLocalidades(opcoes);
       })
       .catch(() => undefined);
     return () => {
@@ -296,55 +465,44 @@ function Index() {
           sizes="100vw"
           width={1792}
           height={1008}
-          alt="Casal feliz com as chaves do apartamento, na frente do prédio onde vai morar"
+          alt="Casal da Edu Imob sentado no sofá, sorrindo"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-[70%_center] lg:object-right"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
 
         {/* Véu mobile */}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/90 via-background/70 to-background/20 lg:hidden" />
 
         {/* Gradientes desktop */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/90 to-background/25 lg:block" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/62 to-background/10 lg:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-background to-transparent lg:block" />
         <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 bg-linear-to-b from-background/70 via-background/25 to-transparent lg:block" />
 
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 animate-drift rounded-full bg-brand-orange/10 blur-3xl" />
 
         <div className="relative mx-auto w-full max-w-6xl px-5">
-          <Reveal className="max-w-xl">
-            <span className="inline-block rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-              Recife · PE
-            </span>
+          <Reveal>
+            <div className="max-w-2xl">
+              <span className="inline-block max-w-full rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
+                imobiliária em Recife · PE - CRESCI 23201J
+              </span>
 
-            <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-7xl">
-              Sua casa própria{" "}
-              <span className="text-primary">começa</span> aqui
-              <span className="text-brand-orange">.</span>
-            </h1>
+              <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-6xl">
+              Encontre o{" "}
+                <span className="text-primary">imóvel certo</span> para o seu momento
+                <span className="text-brand-orange">.</span>
+              </h1>
 
-            <p className="mt-6 max-w-lg text-lg text-foreground/80 lg:text-muted-foreground">
-              Especialistas em Minha Casa Minha Vida, imóveis para investimento
-              e leilão. Cuidamos de cada etapa com segurança.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-4">
-              <a
-                href={WHATS}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground shadow-(--shadow-soft) transition hover:-translate-y-0.5"
-              >
-                Falar com um consultor
-              </a>
-
-              <a
-                href="#imoveis"
-                className="rounded-full border border-border bg-card px-7 py-4 font-semibold transition hover:border-primary"
-              >
-                Ver imóveis
-              </a>
+              <p className="mt-4 max-w-xl text-lg text-foreground/80 lg:text-muted-foreground">
+              Comprar, alugar ou investir: pesquise imóveis selecionados e conte com uma consultoria que entende você antes de indicar.
+              </p>
             </div>
+
+            <HeroFiltro localidades={localidades} />
+
+            <p className="mt-3 max-w-4xl text-sm text-foreground/70 lg:text-muted-foreground">
+              Não sabe por onde começar? Fale com um consultor. A consultoria é gratuita.
+            </p>
           </Reveal>
         </div>
       </section>
@@ -374,6 +532,8 @@ function Index() {
         </div>
       </section>
 
+      <MetodoEducar />
+
       {/* IMÓVEIS */}
       <section id="imoveis" className="relative overflow-hidden py-28">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--border)_1.5px,transparent_1.5px)] bg-size-[28px_28px] opacity-50" />
@@ -390,15 +550,14 @@ function Index() {
               </h2>
             </div>
 
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Escolha uma categoria e veja as opções e condições disponíveis.
-              Imagens ilustrativas.
-            </p>
+            <Link
+              to="/imoveis"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-(--shadow-soft) transition hover:-translate-y-0.5"
+            >
+              Ver todos imóveis
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </Reveal>
-
-          <p className="relative mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            {textoDeAtuacao()}
-          </p>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {(categoriasApi.length > 0
@@ -406,8 +565,8 @@ function Index() {
                   name: item.nome,
                   description: item.descricao,
                   icon: ICONE_CATEGORIA[item.icone] ?? Home,
-                  image: item.capaUrl || imovelPina,
-                  alt: item.nome,
+                  image: imagemDaCategoria(item, catalogoApi),
+                  alt: altDaCategoria(item),
                   search: { categoria: item.slug } as const,
                 }))
               : categories.map((item) => ({
@@ -552,11 +711,11 @@ function Index() {
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
-                Avaliações no Google
+                Quem comprou com a gente, recomenda. Depoimentos reais.
               </p>
 
               <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">
-                Quem já tem a chave, recomenda.
+              Avaliações reais de clientes no <br /> Google.
               </h2>
             </div>
 
