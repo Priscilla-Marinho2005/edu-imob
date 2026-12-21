@@ -458,47 +458,54 @@ function Index() {
       {/* INÍCIO */}
       <section
         id="inicio"
-        className="relative flex min-h-screen items-start overflow-hidden bg-background pb-16 pt-20 lg:items-center lg:bg-transparent lg:pb-0 lg:pt-24"
+        className="relative grid min-h-screen overflow-hidden bg-background pb-16 pt-20 lg:flex lg:flex-col lg:justify-center lg:bg-transparent lg:pb-0 lg:pt-24"
       >
-        <img
-          src={heroCasa1280}
-          srcSet={heroSrcSet}
-          sizes="100vw"
-          width={1792}
-          height={1008}
-          alt="Casal da Edu Imob sentado no sofá, sorrindo"
-          fetchPriority="high"
-          className="absolute inset-x-0 top-20 aspect-4/4 w-full object-cover object-[center_28%] lg:inset-0 lg:top-0 lg:aspect-auto lg:h-full"
-        />
+        <div className="relative min-h-[100vw] lg:contents">
+          <img
+            src={heroCasa1280}
+            srcSet={heroSrcSet}
+            sizes="100vw"
+            width={1792}
+            height={1008}
+            alt="Casal da Edu Imob sentado no sofá, sorrindo"
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[center_28%] lg:inset-0"
+          />
 
-        {/* Véu mobile */}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/72 via-background/38 to-background/10 lg:hidden" />
+          {/* Véu mobile */}
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/72 via-background/38 to-background/10 lg:hidden" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-background/80 via-background/45 to-transparent lg:hidden" />
 
-        {/* Gradientes desktop */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/62 to-background/10 lg:block" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-background to-transparent lg:block" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 bg-linear-to-b from-background/70 via-background/25 to-transparent lg:block" />
+          {/* Gradientes desktop */}
+          <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/62 to-background/10 lg:block" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-background to-transparent lg:block" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 bg-linear-to-b from-background/70 via-background/25 to-transparent lg:block" />
+
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-8 pt-8 lg:pb-0 lg:pt-0">
+            <Reveal>
+              <div className="max-w-2xl">
+                <span className="inline-block max-w-full rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
+                  imobiliária em Recife · PE - CRESCI 23201J
+                </span>
+
+                <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-6xl">
+                Encontre o{" "}
+                  <span className="text-primary">imóvel certo</span> para o seu momento
+                  <span className="text-brand-orange">.</span>
+                </h1>
+
+                <p className="mt-4 max-w-xl text-lg text-foreground/80 lg:text-muted-foreground">
+                Comprar, alugar ou investir: pesquise imóveis selecionados e conte com uma consultoria que entende você antes de indicar.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
 
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 animate-drift rounded-full bg-brand-orange/10 blur-3xl" />
 
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-8 lg:pt-0">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 lg:pt-0">
           <Reveal>
-            <div className="max-w-2xl">
-              <span className="inline-block max-w-full rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-                imobiliária em Recife · PE - CRESCI 23201J
-              </span>
-
-              <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-6xl">
-              Encontre o{" "}
-                <span className="text-primary">imóvel certo</span> para o seu momento
-                <span className="text-brand-orange">.</span>
-              </h1>
-
-              <p className="mt-4 max-w-xl text-lg text-foreground/80 lg:text-muted-foreground">
-              Comprar, alugar ou investir: pesquise imóveis selecionados e conte com uma consultoria que entende você antes de indicar.
-              </p>
-            </div>
-
             <HeroFiltro localidades={localidades} />
 
             <p className="mt-3 max-w-4xl text-sm text-foreground/70 lg:text-muted-foreground">
