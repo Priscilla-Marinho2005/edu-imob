@@ -319,7 +319,7 @@ function MetodoEducar() {
           </p>
         </Reveal>
 
-        <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-10 grid grid-cols-2 gap-5 sm:gap-8 lg:grid-cols-4">
           {passosEducar.map((passo, index) => (
             <li key={passo.numero} className="h-full">
               <Reveal delay={index * 100} className="h-full">
@@ -468,7 +468,7 @@ function Index() {
           height={1008}
           alt="Casal da Edu Imob sentado no sofá, sorrindo"
           fetchPriority="high"
-          className="absolute inset-x-0 top-20 aspect-[4/3] w-full object-cover object-[center_28%] lg:inset-0 lg:top-0 lg:aspect-auto lg:h-full"
+          className="absolute inset-x-0 top-20 aspect-4/4 w-full object-cover object-[center_28%] lg:inset-0 lg:top-0 lg:aspect-auto lg:h-full"
         />
 
         {/* Véu mobile */}
