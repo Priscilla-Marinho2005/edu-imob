@@ -458,7 +458,7 @@ function Index() {
       {/* INÍCIO */}
       <section
         id="inicio"
-        className="relative flex min-h-screen items-start overflow-hidden pb-16 pt-28 lg:items-center lg:pb-0 lg:pt-24"
+        className="relative flex min-h-screen items-start overflow-hidden bg-background pb-16 pt-20 lg:items-center lg:bg-transparent lg:pb-0 lg:pt-24"
       >
         <img
           src={heroCasa1280}
@@ -468,11 +468,11 @@ function Index() {
           height={1008}
           alt="Casal da Edu Imob sentado no sofá, sorrindo"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-x-0 top-20 aspect-[4/3] w-full object-cover object-[center_28%] lg:inset-0 lg:top-0 lg:aspect-auto lg:h-full"
         />
 
         {/* Véu mobile */}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/90 via-background/70 to-background/20 lg:hidden" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/72 via-background/38 to-background/10 lg:hidden" />
 
         {/* Gradientes desktop */}
         <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/62 to-background/10 lg:block" />
@@ -481,7 +481,7 @@ function Index() {
 
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 animate-drift rounded-full bg-brand-orange/10 blur-3xl" />
 
-        <div className="relative mx-auto w-full max-w-6xl px-5">
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-8 lg:pt-0">
           <Reveal>
             <div className="max-w-2xl">
               <span className="inline-block max-w-full rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
