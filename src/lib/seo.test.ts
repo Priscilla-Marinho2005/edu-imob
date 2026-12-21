@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { imoveis } from "./imoveis";
 import {
+  cabecalho,
   descricaoCatalogo,
   descricaoDaMarca,
   descricaoImovel,
+  IMAGEM_COMPARTILHAMENTO,
   llmsTxt,
   perguntasFrequentes,
   robotsTxt,
@@ -61,5 +63,30 @@ describe("SEO e GEO da Edu Imob", () => {
     expect(guia).toContain(`${ORIGEM}/imoveis/studio-boa-vista`);
     expect(robos).toContain(`Sitemap: ${ORIGEM}/sitemap.xml`);
     expect(robos).toContain("User-agent: PerplexityBot");
+  });
+
+  it("usa a logo da Edu Imob ao compartilhar o link", () => {
+    const tags = cabecalho({
+      titulo: "Edu Imob",
+      descricao: descricaoDaMarca(),
+      caminho: "/",
+      origem: ORIGEM.replace(/\/$/, ""),
+    });
+    const imagem = tags.meta.find(
+      (tag) => "property" in tag && tag.property === "og:image",
+    );
+
+    expect(imagem).toEqual({
+      property: "og:image",
+      content: `${ORIGEM.replace(/\/$/, "")}${IMAGEM_COMPARTILHAMENTO}`,
+    });
+    expect(
+      tags.meta.some(
+        (tag) =>
+          "name" in tag &&
+          tag.name === "twitter:image" &&
+          tag.content.endsWith(IMAGEM_COMPARTILHAMENTO),
+      ),
+    ).toBe(true);
   });
 });

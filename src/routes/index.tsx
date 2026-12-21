@@ -30,6 +30,7 @@ import {
   cabecalho,
   descricaoDaMarca,
   grafoInicio,
+  IMAGEM_COMPARTILHAMENTO,
   perguntasFrequentes,
   textoDeAtuacao,
 } from "../lib/seo";
@@ -61,8 +62,8 @@ export const Route = createFileRoute("/")({
       descricao: descricaoDaMarca(),
       caminho: "/",
       origem: match.context.origem,
-      imagem: heroCasa,
-      jsonLd: grafoInicio(match.context.origem, heroCasa),
+      imagem: IMAGEM_COMPARTILHAMENTO,
+      jsonLd: grafoInicio(match.context.origem, IMAGEM_COMPARTILHAMENTO),
     });
 
     return {

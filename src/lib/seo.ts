@@ -9,6 +9,11 @@ import {
 
 export const MARCA = "Imobiliária Edu Imob";
 
+export const IMAGEM_COMPARTILHAMENTO = "/logo-edu-imob.jpg";
+export const IMAGEM_COMPARTILHAMENTO_LARGURA = "1200";
+export const IMAGEM_COMPARTILHAMENTO_ALTURA = "1200";
+export const IMAGEM_COMPARTILHAMENTO_ALT = "Logo da Edu Imob";
+
 export const CONTATO = {
   nome: "Edu Imob",
   telefoneExibicao: "(81) 98736-0578",
@@ -232,6 +237,7 @@ export function cabecalho(opcoes: {
 }) {
   const canonico = urlAbsoluta(opcoes.origem, opcoes.caminho);
   const indexar = opcoes.indexar !== false;
+  const imagemCaminho = opcoes.imagem ?? IMAGEM_COMPARTILHAMENTO;
   const meta: MetaTag[] = [
     { title: opcoes.titulo },
     { name: "description", content: opcoes.descricao },
@@ -247,17 +253,26 @@ export function cabecalho(opcoes: {
     { property: "og:locale", content: "pt_BR" },
     { property: "og:site_name", content: MARCA },
     { property: "og:url", content: canonico },
-    { name: "twitter:card", content: opcoes.imagem ? "summary_large_image" : "summary" },
+    { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: opcoes.titulo },
     { name: "twitter:description", content: opcoes.descricao },
   ];
 
-  if (opcoes.imagem && opcoes.origem) {
-    const imagem = urlAbsoluta(opcoes.origem, opcoes.imagem);
+  if (opcoes.origem) {
+    const imagem = urlAbsoluta(opcoes.origem, imagemCaminho);
+    const imagemPadrao = imagemCaminho === IMAGEM_COMPARTILHAMENTO;
     meta.push(
       { property: "og:image", content: imagem },
+      { property: "og:image:alt", content: IMAGEM_COMPARTILHAMENTO_ALT },
       { name: "twitter:image", content: imagem },
     );
+    if (imagemPadrao) {
+      meta.push(
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: IMAGEM_COMPARTILHAMENTO_LARGURA },
+        { property: "og:image:height", content: IMAGEM_COMPARTILHAMENTO_ALTURA },
+      );
+    }
   }
 
   const links: LinkTag[] = [{ rel: "canonical", href: canonico }];
