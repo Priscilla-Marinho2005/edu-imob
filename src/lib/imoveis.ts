@@ -9,7 +9,7 @@ export type TipoImovel = (typeof TIPOS_IMOVEL)[number];
 
 export const tipoLabel: Record<TipoImovel, string> = {
   mcmv: "Minha Casa Minha Vida",
-  investimento: "Para investimentos",
+  investimento: "Investimento",
   leilao: "Imóveis de leilão",
 };
 

@@ -167,7 +167,6 @@ function ImoveisPage() {
   const navigate = useNavigate({ from: "/imoveis" });
   const { tipo } = filtros;
   const [catalogo, setCatalogo] = useState<Imovel[]>([]);
-  const [categorias, setCategorias] = useState<{ slug: string; nome: string }[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -177,12 +176,6 @@ function ImoveisPage() {
       .then((resposta) => {
         if (!ativo) return;
         const cards = [...resposta.empreendimentos, ...resposta.imoveis];
-        setCategorias(
-          (resposta.categorias ?? []).map((item) => ({
-            slug: item.slug,
-            nome: item.nome,
-          })),
-        );
         setCatalogo(cards.map((card) => cardParaImovel(card, imovelPina)));
       })
       .catch(() => {
@@ -217,8 +210,6 @@ function ImoveisPage() {
         titulo={titulo}
         descricao={descricao}
         tipo={tipo}
-        categorias={categorias}
-        categoriaAtual={filtros.categoria}
       />
 
       <main className="relative z-10 mx-auto -mt-8 max-w-7xl px-5 pb-20">
@@ -319,22 +310,18 @@ function ImoveisPage() {
 
 const TAGS_HERO: { tipo: TipoImovel; label: string }[] = [
   { tipo: "mcmv", label: "Minha Casa Minha Vida" },
-  { tipo: "investimento", label: "Investimentos" },
-  { tipo: "leilao", label: "Leilões" },
+  { tipo: "investimento", label: "Investimento" },
+  { tipo: "leilao", label: "Imóveis de leilão" },
 ];
 
 function HeroCatalogo({
   titulo,
   descricao,
   tipo,
-  categorias,
-  categoriaAtual,
 }: {
   titulo: string;
   descricao: string;
   tipo?: TipoImovel | undefined;
-  categorias: { slug: string; nome: string }[];
-  categoriaAtual?: string | undefined;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy text-navy-foreground">
@@ -360,33 +347,15 @@ function HeroCatalogo({
             </p>
           )}
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Categorias">
-            {(categorias.length > 0
-              ? categorias.map((tag) => ({
-                  id: tag.slug,
-                  label: tag.nome,
-                  categoria: tag.slug,
-                  tipo: undefined as TipoImovel | undefined,
-                }))
-              : TAGS_HERO.map((tag) => ({
-                  id: tag.tipo,
-                  label: tag.label,
-                  categoria: undefined as string | undefined,
-                  tipo: tag.tipo,
-                }))
-            ).map((tag) => (
-              <li key={tag.id}>
+            {TAGS_HERO.map((tag) => (
+              <li key={tag.tipo}>
                 <Link
                   to="/imoveis"
-                  search={tag.categoria ? { categoria: tag.categoria } : { tipo: tag.tipo }}
-                  aria-current={
-                    (tag.categoria && categoriaAtual === tag.categoria) ||
-                    (!tag.categoria && tipo === tag.tipo)
-                      ? "page"
-                      : undefined
-                  }
+                  search={{ tipo: tag.tipo }}
+                  aria-current={tipo === tag.tipo ? "page" : undefined}
                   className={cn(
                     "inline-flex rounded-full border px-4 py-1.5 text-sm font-semibold transition",
-                    (tag.categoria ? categoriaAtual === tag.categoria : tipo === tag.tipo)
+                    tipo === tag.tipo
                       ? "border-brand-orange bg-brand-orange text-primary-foreground"
                       : "border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground hover:border-brand-orange",
                   )}

@@ -572,7 +572,7 @@ export function llmsTxt(origem: string) {
 - [Início](${urlAbsoluta(origem, "/")}): apresentação da imobiliária, processo de compra e contato.
 - [Imóveis](${urlAbsoluta(origem, "/imoveis")}): catálogo de apartamentos em Recife e Jaboatão dos Guararapes.
 - [Minha Casa Minha Vida](${urlAbsoluta(origem, caminhoCatalogo("mcmv"))}): apartamentos com subsídio e financiamento pela Caixa.
-- [Para investimentos](${urlAbsoluta(origem, caminhoCatalogo("investimento"))}): imóveis com potencial de valorização e renda.
+- [Investimento](${urlAbsoluta(origem, caminhoCatalogo("investimento"))}): imóveis com potencial de valorização e renda.
 - [Imóveis de leilão](${urlAbsoluta(origem, caminhoCatalogo("leilao"))}): imóveis usados com suporte na arrematação.
 
 ## Perguntas frequentes

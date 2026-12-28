@@ -5,13 +5,8 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  BedDouble,
-  Building2,
   Gavel,
   Home,
-  KeyRound,
-  MapPin,
-  Sun,
   TrendingUp,
 } from "lucide-react";
 
@@ -20,11 +15,7 @@ import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
-import {
-  fetchCatalog,
-  type CatalogCard,
-  type CategoriaPublica,
-} from "../lib/catalog";
+import { fetchCatalog } from "../lib/catalog";
 import { imoveis, opcoesLocalidade, type TipoImovel } from "../lib/imoveis";
 import {
   cabecalho,
@@ -43,7 +34,6 @@ import logoEducar from "../assets/educar.png";
 import imovelPina from "../assets/imovel-pina.webp";
 import imovelStudio from "../assets/imovel-studio-recife.webp";
 import imovelBoaViagem from "../assets/imovel-boa-viagem.webp";
-import imovelPiedade from "../assets/imovel-piedade.webp";
 
 const WHATS =
   "https://wa.me/5581987360578?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20im%C3%B3veis.";
@@ -177,7 +167,7 @@ const categories: {
     tipo: "mcmv",
   },
   {
-    name: "Para investimentos",
+    name: "Investimento",
     description:
       "Imóveis com bom potencial de valorização e renda para quem quer investir.",
     icon: TrendingUp,
@@ -345,69 +335,9 @@ function MetodoEducar() {
   );
 }
 
-const ICONE_CATEGORIA: Record<string, typeof Home> = {
-  home: Home,
-  trending: TrendingUp,
-  gavel: Gavel,
-  building: Building2,
-  key: KeyRound,
-  map: MapPin,
-  bed: BedDouble,
-  sun: Sun,
-};
-
-function textoDaCategoria(item: CategoriaPublica) {
-  return `${item.slug} ${item.nome} ${item.icone}`
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
-}
-
-function imagemDaCategoria(item: CategoriaPublica, catalogo: CatalogCard[]) {
-  const texto = textoDaCategoria(item);
-
-  if (texto.includes("mcmv") || texto.includes("minha casa") || item.icone === "home") {
-    return imovelPina;
-  }
-
-  if (texto.includes("invest") || item.icone === "trending") {
-    return imovelStudio;
-  }
-
-  if (texto.includes("leil") || item.icone === "gavel") {
-    return imovelBoaViagem;
-  }
-
-  const fotoDoCatalogo = catalogo.find(
-    (card) => card.categoriaSlug === item.slug && card.imagens[0],
-  )?.imagens[0];
-
-  return fotoDoCatalogo || imovelPiedade;
-}
-
-function altDaCategoria(item: CategoriaPublica) {
-  const texto = textoDaCategoria(item);
-
-  if (texto.includes("mcmv") || texto.includes("minha casa") || item.icone === "home") {
-    return "Sala ilustrativa de apartamento compacto e acolhedor do Minha Casa Minha Vida";
-  }
-
-  if (texto.includes("invest") || item.icone === "trending") {
-    return "Interior ilustrativo de studio moderno, ideal para investimento";
-  }
-
-  if (texto.includes("leil") || item.icone === "gavel") {
-    return "Sala ilustrativa de apartamento usado à venda em leilão";
-  }
-
-  return `Imóvel da categoria ${item.nome}`;
-}
-
 function Index() {
   const [start, setStart] = useState(0);
   const [perPage, setPerPage] = useState(3);
-  const [categoriasApi, setCategoriasApi] = useState<CategoriaPublica[]>([]);
-  const [catalogoApi, setCatalogoApi] = useState<CatalogCard[]>([]);
   const [localidades, setLocalidades] = useState(() => opcoesLocalidade(imoveis));
 
   useEffect(() => {
@@ -415,8 +345,6 @@ function Index() {
     fetchCatalog()
       .then((resposta) => {
         if (!ativo) return;
-        setCategoriasApi(resposta.categorias ?? []);
-        setCatalogoApi([...resposta.empreendimentos, ...resposta.imoveis]);
         const opcoes = opcoesLocalidade([
           ...resposta.empreendimentos,
           ...resposta.imoveis,
@@ -568,24 +496,7 @@ function Index() {
           </Reveal>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {(categoriasApi.length > 0
-              ? categoriasApi.map((item) => ({
-                  name: item.nome,
-                  description: item.descricao,
-                  icon: ICONE_CATEGORIA[item.icone] ?? Home,
-                  image: imagemDaCategoria(item, catalogoApi),
-                  alt: altDaCategoria(item),
-                  search: { categoria: item.slug } as const,
-                }))
-              : categories.map((item) => ({
-                  name: item.name,
-                  description: item.description,
-                  icon: item.icon,
-                  image: item.image,
-                  alt: item.alt,
-                  search: { tipo: item.tipo } as const,
-                }))
-            ).map((category, index) => {
+            {categories.map((category, index) => {
               const Icon = category.icon;
 
               return (
@@ -596,7 +507,7 @@ function Index() {
                 >
                   <Link
                     to="/imoveis"
-                    search={category.search}
+                    search={{ tipo: category.tipo }}
                     aria-label={`Ver imóveis: ${category.name}`}
                     className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
                   >
