@@ -75,7 +75,8 @@ const API_PUBLICA =
   "https://api-zoneconnection-backendzoneconnection-0163c0-179-198-111-97.sslip.io/api";
 
 const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") || API_PUBLICA;
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ||
+  (import.meta.env.DEV ? "/api" : API_PUBLICA);
 
 export const TENANT_SLUG =
   (import.meta.env.VITE_TENANT_SLUG as string | undefined)?.trim() || "edu-imob";

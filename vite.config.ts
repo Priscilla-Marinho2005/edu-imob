@@ -9,7 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-const STAGING_API = "http://api-staging-zoneconnection.179.198.111.97.sslip.io";
+const API_PUBLICA = "https://api-zoneconnection-backendzoneconnection-0163c0-179-198-111-97.sslip.io";
 
 export default defineConfig({
   tanstackStart: {
@@ -21,7 +21,7 @@ export default defineConfig({
     server: {
       proxy: {
         "/api": {
-          target: STAGING_API,
+          target: API_PUBLICA,
           changeOrigin: true,
         },
       },
