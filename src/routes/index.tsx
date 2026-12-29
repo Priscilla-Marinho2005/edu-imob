@@ -15,8 +15,8 @@ import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { VideoGallery } from "../components/VideoGallery";
-import { fetchCatalog } from "../lib/catalog";
-import { imoveis, opcoesLocalidade, type TipoImovel } from "../lib/imoveis";
+import { fetchCatalog, type CategoriaPublica } from "../lib/catalog";
+import { categoriaDoTipo, imoveis, opcoesLocalidade } from "../lib/imoveis";
 import {
   cabecalho,
   descricaoDaMarca,
@@ -149,14 +149,36 @@ const reviews = [
 ];
 
 /* Categorias */
-const categories: {
+const FOTOS_CATEGORIA = [imovelPina, imovelStudio, imovelBoaViagem] as const;
+
+type CategoriaHome = {
   name: string;
   description: string;
   icon: typeof Home;
   image: string;
   alt: string;
-  tipo: TipoImovel;
-}[] = [
+  slug: string;
+};
+
+function iconeDaCategoria(icone: string, slug: string) {
+  const texto = `${icone} ${slug}`.toLowerCase();
+  if (texto.includes("trend") || texto.includes("invest")) return TrendingUp;
+  if (texto.includes("gavel") || texto.includes("leil")) return Gavel;
+  return Home;
+}
+
+function categoriasDaHome(categorias: CategoriaPublica[]): CategoriaHome[] {
+  return categorias.map((categoria, index) => ({
+    name: categoria.nome,
+    description: categoria.descricao,
+    icon: iconeDaCategoria(categoria.icone, categoria.slug),
+    image: categoria.capaUrl || FOTOS_CATEGORIA[index % FOTOS_CATEGORIA.length] || imovelPina,
+    alt: categoria.nome,
+    slug: categoria.slug,
+  }));
+}
+
+const categories: CategoriaHome[] = [
   {
     name: "Minha Casa Minha Vida",
     description:
@@ -164,7 +186,7 @@ const categories: {
     icon: Home,
     image: imovelPina,
     alt: "Sala ilustrativa de apartamento compacto e acolhedor do Minha Casa Minha Vida",
-    tipo: "mcmv",
+    slug: categoriaDoTipo.mcmv,
   },
   {
     name: "Investimento",
@@ -173,7 +195,7 @@ const categories: {
     icon: TrendingUp,
     image: imovelStudio,
     alt: "Interior ilustrativo de studio moderno, ideal para investimento",
-    tipo: "investimento",
+    slug: categoriaDoTipo.investimento,
   },
   {
     name: "Imóveis de leilão",
@@ -182,7 +204,7 @@ const categories: {
     icon: Gavel,
     image: imovelBoaViagem,
     alt: "Sala ilustrativa de apartamento usado à venda em leilão",
-    tipo: "leilao",
+    slug: categoriaDoTipo.leilao,
   },
 ];
 
@@ -339,6 +361,7 @@ function Index() {
   const [start, setStart] = useState(0);
   const [perPage, setPerPage] = useState(3);
   const [localidades, setLocalidades] = useState(() => opcoesLocalidade(imoveis));
+  const [categorias, setCategorias] = useState(categories);
 
   useEffect(() => {
     let ativo = true;
@@ -350,6 +373,9 @@ function Index() {
           ...resposta.imoveis,
         ]);
         if (opcoes.length > 0) setLocalidades(opcoes);
+        if (resposta.categorias && resposta.categorias.length > 0) {
+          setCategorias(categoriasDaHome(resposta.categorias));
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -496,7 +522,7 @@ function Index() {
           </Reveal>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {categories.map((category, index) => {
+            {categorias.map((category, index) => {
               const Icon = category.icon;
 
               return (
@@ -507,7 +533,7 @@ function Index() {
                 >
                   <Link
                     to="/imoveis"
-                    search={{ tipo: category.tipo }}
+                    search={{ categoria: category.slug }}
                     aria-label={`Ver imóveis: ${category.name}`}
                     className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
                   >

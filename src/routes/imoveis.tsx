@@ -33,9 +33,10 @@ import {
 } from "../components/ui/select";
 import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import { cn } from "../lib/utils";
-import { fetchCatalog } from "../lib/catalog";
+import { fetchCatalog, type CategoriaPublica } from "../lib/catalog";
 import { cardParaImovel } from "../lib/catalog-imovel";
 import {
+  categoriaDoTipo,
   FAIXAS_METRAGEM,
   FAIXAS_PRECO,
   filtrarImoveis,
@@ -49,16 +50,14 @@ import {
   isVagasFiltro,
   isVarandaFiltro,
   opcoesLocalidade,
-  opcoesQuartos,
+  rotuloCategoria,
   rotuloLocalidade,
-  opcoesSuites,
-  opcoesVagas,
   REGIOES,
   rotuloQuartos,
   rotuloSuites,
   rotuloVagas,
+  tipoDaCategoria,
   tipoLabel,
-  TIPOS_IMOVEL,
   type Imovel,
   type FaixaMetragem,
   type FaixaPreco,
@@ -125,6 +124,7 @@ export const Route = createFileRoute("/imoveis")({
     const preco = search["preco"];
 
     if (typeof categoria === "string" && categoria.trim()) filtros.categoria = categoria.trim();
+    else if (isTipoImovel(tipo)) filtros.categoria = categoriaDoTipo[tipo];
     if (isTipoImovel(tipo)) filtros.tipo = tipo;
     if (isRegiao(regiao)) filtros.regiao = regiao;
     if (isLocalidade(localidade)) filtros.localidade = localidade.trim();
@@ -138,8 +138,9 @@ export const Route = createFileRoute("/imoveis")({
     return filtros;
   },
   head: ({ match }) => {
-    const { tipo, regiao, localidade, quartos, metragem, vagas, suites, varanda, preco } =
+    const { tipo, categoria, regiao, localidade, quartos, metragem, vagas, suites, varanda, preco } =
       match.search;
+    const tipoSeo = tipo ?? tipoDaCategoria(categoria);
     const indexar =
       !regiao &&
       !localidade &&
@@ -151,12 +152,12 @@ export const Route = createFileRoute("/imoveis")({
       !preco;
 
     return cabecalho({
-      titulo: tituloCatalogo(tipo),
-      descricao: descricaoCatalogo(tipo),
-      caminho: caminhoCatalogo(tipo),
+      titulo: tituloCatalogo(tipoSeo),
+      descricao: descricaoCatalogo(tipoSeo),
+      caminho: caminhoCatalogo(tipoSeo),
       origem: match.context.origem,
       indexar,
-      jsonLd: indexar ? grafoCatalogo(match.context.origem, tipo) : undefined,
+      jsonLd: indexar ? grafoCatalogo(match.context.origem, tipoSeo) : undefined,
     });
   },
   component: ImoveisPage,
@@ -165,8 +166,9 @@ export const Route = createFileRoute("/imoveis")({
 function ImoveisPage() {
   const filtros = Route.useSearch();
   const navigate = useNavigate({ from: "/imoveis" });
-  const { tipo } = filtros;
+  const { tipo, categoria } = filtros;
   const [catalogo, setCatalogo] = useState<Imovel[]>([]);
+  const [categorias, setCategorias] = useState<CategoriaPublica[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -177,6 +179,7 @@ function ImoveisPage() {
         if (!ativo) return;
         const cards = [...resposta.empreendimentos, ...resposta.imoveis];
         setCatalogo(cards.map((card) => cardParaImovel(card, imovelPina)));
+        setCategorias(resposta.categorias ?? []);
       })
       .catch(() => {
         if (ativo) setErro("Não foi possível carregar os empreendimentos agora.");
@@ -192,8 +195,10 @@ function ImoveisPage() {
   const lista = filtrarImoveis(filtros, catalogo);
   const destaques = lista.slice(0, LIMITE_CARROSSEL);
   const temFiltro = temAlgumFiltro(filtros);
-  const titulo = tipo ? tipoLabel[tipo] : "Todos os imóveis";
-  const descricao = descricaoCatalogo(tipo);
+  const categoriaAtiva = categorias.find((item) => item.slug === categoria);
+  const tipoDaPagina = tipo ?? tipoDaCategoria(categoria);
+  const titulo = categoriaAtiva?.nome ?? (tipoDaPagina ? tipoLabel[tipoDaPagina] : "Todos os imóveis");
+  const descricao = categoriaAtiva?.descricao?.trim() || descricaoCatalogo(tipoDaPagina);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const filtroAtivo = JSON.stringify(filtros);
 
@@ -209,7 +214,8 @@ function ImoveisPage() {
       <HeroCatalogo
         titulo={titulo}
         descricao={descricao}
-        tipo={tipo}
+        categoria={categoria}
+        categorias={categorias}
       />
 
       <main className="relative z-10 mx-auto -mt-8 max-w-7xl px-5 pb-20">
@@ -217,6 +223,8 @@ function ImoveisPage() {
           filtros={filtros}
           temFiltro={temFiltro}
           localidades={opcoesLocalidade(catalogo)}
+          categorias={categorias}
+          catalogo={catalogo}
           onChange={(parcial) => {
             navigate({
               search: (anterior) => aplicarFiltro(anterior, parcial),
@@ -308,20 +316,16 @@ function ImoveisPage() {
   );
 }
 
-const TAGS_HERO: { tipo: TipoImovel; label: string }[] = [
-  { tipo: "mcmv", label: "Minha Casa Minha Vida" },
-  { tipo: "investimento", label: "Investimento" },
-  { tipo: "leilao", label: "Imóveis de leilão" },
-];
-
 function HeroCatalogo({
   titulo,
   descricao,
-  tipo,
+  categoria,
+  categorias,
 }: {
   titulo: string;
   descricao: string;
-  tipo?: TipoImovel | undefined;
+  categoria?: string | undefined;
+  categorias: CategoriaPublica[];
 }) {
   return (
     <section className="relative overflow-hidden bg-navy text-navy-foreground">
@@ -337,7 +341,7 @@ function HeroCatalogo({
             Encontre onde você vai morar
             <span className="text-brand-orange">.</span>
           </h1>
-          {tipo ? (
+          {categoria ? (
             <p className="mt-5 max-w-lg text-base text-navy-foreground/75 md:text-lg">
               {descricao}
             </p>
@@ -346,25 +350,27 @@ function HeroCatalogo({
               Apartamentos à venda em Recife e Jaboatão dos Guararapes.
             </p>
           )}
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Categorias">
-            {TAGS_HERO.map((tag) => (
-              <li key={tag.tipo}>
-                <Link
-                  to="/imoveis"
-                  search={{ tipo: tag.tipo }}
-                  aria-current={tipo === tag.tipo ? "page" : undefined}
-                  className={cn(
-                    "inline-flex rounded-full border px-4 py-1.5 text-sm font-semibold transition",
-                    tipo === tag.tipo
-                      ? "border-brand-orange bg-brand-orange text-primary-foreground"
-                      : "border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground hover:border-brand-orange",
-                  )}
-                >
-                  {tag.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {categorias.length > 0 ? (
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Categorias">
+              {categorias.map((tag) => (
+                <li key={tag.slug}>
+                  <Link
+                    to="/imoveis"
+                    search={{ categoria: tag.slug }}
+                    aria-current={categoria === tag.slug ? "page" : undefined}
+                    className={cn(
+                      "inline-flex rounded-full border px-4 py-1.5 text-sm font-semibold transition",
+                      categoria === tag.slug
+                        ? "border-brand-orange bg-brand-orange text-primary-foreground"
+                        : "border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground hover:border-brand-orange",
+                    )}
+                  >
+                    {tag.nome}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -402,9 +408,11 @@ function CartaoImovel({ imovel }: { imovel: Imovel }) {
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-          {tipoLabel[imovel.tipo]}
-        </span>
+        {rotuloCategoria(imovel) ? (
+          <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
+            {rotuloCategoria(imovel)}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-6">
@@ -447,6 +455,7 @@ function CartaoImovel({ imovel }: { imovel: Imovel }) {
 }
 
 type ParcialFiltro = {
+  categoria?: string;
   tipo?: TipoImovel | "";
   regiao?: Regiao | "";
   localidade?: string;
@@ -461,6 +470,11 @@ type ParcialFiltro = {
 function aplicarFiltro(anterior: ImoveisSearch, parcial: ParcialFiltro): ImoveisSearch {
   const proximo: ImoveisSearch = { ...anterior };
 
+  if ("categoria" in parcial) {
+    if (parcial.categoria) proximo.categoria = parcial.categoria;
+    else delete proximo.categoria;
+    delete proximo.tipo;
+  }
   if ("tipo" in parcial) {
     if (parcial.tipo) proximo.tipo = parcial.tipo;
     else delete proximo.tipo;
@@ -503,6 +517,7 @@ function aplicarFiltro(anterior: ImoveisSearch, parcial: ParcialFiltro): Imoveis
 
 function temAlgumFiltro(filtros: ImoveisSearch) {
   return (
+    Boolean(filtros.categoria) ||
     Boolean(filtros.tipo) ||
     Boolean(filtros.regiao) ||
     Boolean(filtros.localidade) ||
@@ -524,16 +539,24 @@ function quantidadeMaisFiltros(filtros: ImoveisSearch) {
   ].filter(Boolean).length;
 }
 
+function opcoesDoCatalogo(lista: Imovel[], campo: "quartos" | "vagas" | "suites") {
+  return [...new Set(lista.map((imovel) => imovel[campo]))].sort((a, b) => a - b);
+}
+
 function FiltrosCard({
   filtros,
   temFiltro,
   localidades,
+  categorias,
+  catalogo,
   onChange,
   onLimpar,
 }: {
   filtros: ImoveisSearch;
   temFiltro: boolean;
   localidades: string[];
+  categorias: CategoriaPublica[];
+  catalogo: Imovel[];
   onChange: (parcial: ParcialFiltro) => void;
   onLimpar: () => void;
 }) {
@@ -580,13 +603,13 @@ function FiltrosCard({
         <CampoFiltro id="filtro-categoria" label="Categoria">
           <OpcoesFiltro
             id="filtro-categoria"
-            value={filtros.tipo ?? "todas"}
+            value={filtros.categoria ?? "todas"}
             onValueChange={(valor) =>
-              onChange({ tipo: valor === "todas" ? "" : (valor as TipoImovel) })
+              onChange({ categoria: valor === "todas" ? "" : valor })
             }
             opcoes={[
               { value: "todas", label: "Todas" },
-              ...TIPOS_IMOVEL.map((id) => ({ value: id, label: tipoLabel[id] })),
+              ...categorias.map((item) => ({ value: item.slug, label: item.nome })),
             ]}
           />
         </CampoFiltro>
@@ -625,7 +648,7 @@ function FiltrosCard({
               }
               opcoes={[
                 { value: "todos", label: "Todos" },
-                ...opcoesQuartos().map((quartos) => ({
+                ...opcoesDoCatalogo(catalogo, "quartos").map((quartos) => ({
                   value: String(quartos),
                   label: rotuloQuartos(quartos),
                 })),
@@ -691,7 +714,7 @@ function FiltrosCard({
                 }
                 opcoes={[
                   { value: "todas", label: "Todas" },
-                  ...opcoesVagas().map((vagas) => ({
+                  ...opcoesDoCatalogo(catalogo, "vagas").map((vagas) => ({
                     value: String(vagas),
                     label: rotuloVagas(vagas),
                   })),
@@ -712,7 +735,7 @@ function FiltrosCard({
                 }
                 opcoes={[
                   { value: "todas", label: "Todas" },
-                  ...opcoesSuites().map((suites) => ({
+                  ...opcoesDoCatalogo(catalogo, "suites").map((suites) => ({
                     value: String(suites),
                     label: rotuloSuites(suites),
                   })),

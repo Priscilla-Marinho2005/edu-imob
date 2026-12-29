@@ -19,6 +19,30 @@ export const tipoDescricao: Record<TipoImovel, string> = {
   leilao: "Imóveis usados com valores abaixo do mercado, com suporte na arrematação.",
 };
 
+export const categoriaDoTipo: Record<TipoImovel, string> = {
+  mcmv: "minha-casa-minha-vida",
+  investimento: "investimento",
+  leilao: "imoveis-de-leilao",
+};
+
+export function tipoDaCategoria(slug: string | null | undefined): TipoImovel | undefined {
+  if (!slug) return undefined;
+  const texto = slug.toLocaleLowerCase("pt-BR");
+  if (texto.includes("leil")) return "leilao";
+  if (texto.includes("invest")) return "investimento";
+  if (texto.includes("minha-casa") || texto.includes("mcmv") || texto === "mcmv") return "mcmv";
+  return undefined;
+}
+
+export function rotuloCategoria(imovel: {
+  categoriaNome?: string | null;
+  tipo?: TipoImovel;
+}) {
+  const nome = imovel.categoriaNome?.trim();
+  if (nome) return nome;
+  return "";
+}
+
 export function isTipoImovel(value: unknown): value is TipoImovel {
   return (
     typeof value === "string" &&
@@ -153,6 +177,7 @@ type ImovelBase = {
 
 export type Imovel = ImovelBase & {
   categoriaSlug?: string | null;
+  categoriaNome?: string | null;
   descricao: string;
   banheiros: number;
   suites: number;
@@ -526,6 +551,8 @@ export const imoveis: Imovel[] = catalogo.map((imovel) => {
 
   return {
     ...imovel,
+    categoriaSlug: categoriaDoTipo[imovel.tipo],
+    categoriaNome: tipoLabel[imovel.tipo],
     descricao: extra.descricao,
     banheiros: extra.banheiros,
     suites: extra.suites,
@@ -595,7 +622,7 @@ function dentroDaFaixa(
 export function filtrarImoveis(filtro: FiltroImoveis = {}, lista: Imovel[] = imoveis) {
   return lista.filter((imovel) => {
     if (filtro.categoria && imovel.categoriaSlug !== filtro.categoria) return false;
-    if (filtro.tipo && imovel.tipo !== filtro.tipo) return false;
+    if (!filtro.categoria && filtro.tipo && imovel.tipo !== filtro.tipo) return false;
     if (filtro.regiao && imovel.regiao !== filtro.regiao) return false;
     if (filtro.localidade) {
       const alvo = normalizarLocalidade(filtro.localidade);

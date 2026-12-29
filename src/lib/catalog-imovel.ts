@@ -1,11 +1,16 @@
 import type { CatalogCard, EmpreendimentoPublico } from "./catalog";
 import type { Imovel, PlantaBaixa, Regiao, TipoImovel, TipoPlanta } from "./imoveis";
-import { formatarPreco, regiaoLabel, rotuloQuartos, rotuloSuites, rotuloVagas, tipoLabel } from "./imoveis";
+import { formatarPreco, regiaoLabel, rotuloQuartos, rotuloSuites, rotuloVagas } from "./imoveis";
 
 function tipoDe(card: CatalogCard): TipoImovel {
+  const daCategoria = `${card.categoriaSlug ?? ""} ${card.categoriaNome ?? ""}`.toLowerCase();
+  if (daCategoria.includes("leil")) return "leilao";
+  if (daCategoria.includes("invest")) return "investimento";
+  if (daCategoria.includes("minha") || daCategoria.includes("mcmv")) return "mcmv";
+
   const texto = `${card.badge} ${card.tipo ?? ""} ${card.status ?? ""}`.toLowerCase();
   if (texto.includes("leil")) return "leilao";
-  if (texto.includes("invest") || texto.includes("usado")) return "investimento";
+  if (texto.includes("invest")) return "investimento";
   return "mcmv";
 }
 
@@ -63,6 +68,7 @@ export function cardParaImovel(
   const base = {
     id: card.slug,
     categoriaSlug: card.categoriaSlug ?? null,
+    categoriaNome: card.categoriaNome ?? null,
     nome: card.nome,
     tipo,
     regiao: regiaoDe(cidade, bairro),
@@ -93,7 +99,7 @@ export function cardParaImovel(
       { rotulo: "Empreendimento", valor: card.empreendimentoNome || card.nome },
       { rotulo: "A partir de", valor: preco > 0 ? formatarPreco(preco) : "Consulte" },
       { rotulo: "Endereço", valor: endereco },
-      { rotulo: "Categoria", valor: card.badge || tipoLabel[tipo] },
+      { rotulo: "Categoria", valor: card.categoriaNome?.trim() || "Sem categoria" },
       { rotulo: "Bairro", valor: bairro },
       { rotulo: "Cidade", valor: cidade },
       { rotulo: "Região", valor: regiaoLabel(base.regiao) },

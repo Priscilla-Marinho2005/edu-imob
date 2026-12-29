@@ -19,8 +19,8 @@ import { cardParaImovel } from "../lib/catalog-imovel";
 import {
   formatarPreco,
   linkWhatsAppImovel,
+  rotuloCategoria,
   rotuloQuartos,
-  tipoLabel,
   type Imovel,
 } from "../lib/imoveis";
 import { cabecalho } from "../lib/seo";
@@ -127,13 +127,17 @@ function ImovelPage() {
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link
-                to="/imoveis"
-                search={{ tipo: imovel.tipo }}
-                className="transition hover:text-primary"
-              >
-                {tipoLabel[imovel.tipo]}
-              </Link>
+              {imovel.categoriaSlug ? (
+                <Link
+                  to="/imoveis"
+                  search={{ categoria: imovel.categoriaSlug }}
+                  className="transition hover:text-primary"
+                >
+                  {rotuloCategoria(imovel) || "Categoria"}
+                </Link>
+              ) : (
+                <span>{rotuloCategoria(imovel) || "Imóvel"}</span>
+              )}
             </li>
             <li aria-hidden="true">/</li>
             <li className="font-medium text-foreground">{imovel.nome}</li>
@@ -175,7 +179,7 @@ function ImovelPage() {
         <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-brand-orange">
-              {tipoLabel[imovel.tipo]}
+              {rotuloCategoria(imovel) || "Imóvel"}
             </p>
             <h1 className="mt-3 font-display text-4xl font-bold md:text-5xl">
               {imovel.nome}
