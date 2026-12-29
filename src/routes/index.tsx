@@ -10,6 +10,14 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "../components/ui/carousel";
 import { HeroFiltro } from "../components/HeroFiltro";
 import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
@@ -176,6 +184,50 @@ function categoriasDaHome(categorias: CategoriaPublica[]): CategoriaHome[] {
     alt: categoria.nome,
     slug: categoria.slug,
   }));
+}
+
+function CartaoCategoria({ category }: { category: CategoriaHome }) {
+  const Icon = category.icon;
+
+  return (
+    <Link
+      to="/imoveis"
+      search={{ categoria: category.slug }}
+      aria-label={`Ver imóveis: ${category.name}`}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
+    >
+      <div className="relative h-64 overflow-hidden">
+        <img
+          src={category.image}
+          alt={category.alt}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+        />
+
+        <span className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-card/90 text-primary backdrop-blur-md">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="font-display text-2xl font-bold leading-tight">
+          {category.name}
+        </h3>
+
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {category.description}
+        </p>
+
+        <span className="mt-auto flex items-center justify-between gap-3 pt-6 text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
+          Ver imóveis
+          <ArrowUpRight
+            className="h-4 w-4 text-brand-orange"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </Link>
+  );
 }
 
 const categories: CategoriaHome[] = [
@@ -362,6 +414,8 @@ function Index() {
   const [perPage, setPerPage] = useState(3);
   const [localidades, setLocalidades] = useState(() => opcoesLocalidade(imoveis));
   const [categorias, setCategorias] = useState(categories);
+  const [carouselCategorias, setCarouselCategorias] = useState<CarouselApi>();
+  const usarCarrosselCategorias = categorias.length > 3;
 
   useEffect(() => {
     let ativo = true;
@@ -382,6 +436,11 @@ function Index() {
       ativo = false;
     };
   }, []);
+
+  useEffect(() => {
+    const quadro = window.requestAnimationFrame(() => carouselCategorias?.reInit());
+    return () => window.cancelAnimationFrame(quadro);
+  }, [carouselCategorias, categorias.length, usarCarrosselCategorias]);
 
   /* 1 depoimento no mobile, 3 a partir de 768px */
   useEffect(() => {
@@ -521,57 +580,51 @@ function Index() {
             </Link>
           </Reveal>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {categorias.map((category, index) => {
-              const Icon = category.icon;
+          {usarCarrosselCategorias ? (
+            <Reveal className="mt-14">
+              <Carousel
+                key={categorias.map((category) => category.slug).join("-")}
+                setApi={setCarouselCategorias}
+                opts={{ align: "start" }}
+                className="sm:px-16"
+                aria-label="Categorias de imóveis"
+              >
+                <CarouselContent>
+                  {categorias.map((category) => (
+                    <CarouselItem
+                      key={category.slug}
+                      className="basis-full sm:basis-1/2 lg:basis-1/3"
+                    >
+                      <CartaoCategoria category={category} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
 
-              return (
+                <div className="mt-5 flex justify-center gap-3 sm:pointer-events-none sm:absolute sm:inset-0 sm:mt-0 sm:block">
+                  <CarouselPrevious
+                    aria-label="Categoria anterior"
+                    className="pointer-events-auto static top-auto left-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:left-0 sm:-translate-y-1/2"
+                  />
+                  <CarouselNext
+                    aria-label="Próxima categoria"
+                    className="pointer-events-auto static top-auto right-auto z-10 h-11 w-11 translate-none border-border bg-card shadow-md sm:absolute sm:top-1/2 sm:right-0 sm:-translate-y-1/2"
+                  />
+                </div>
+              </Carousel>
+            </Reveal>
+          ) : (
+            <div className="mt-14 grid gap-6 md:grid-cols-3">
+              {categorias.map((category, index) => (
                 <Reveal
-                  key={category.name}
+                  key={category.slug}
                   delay={index * 100}
                   className="h-full"
                 >
-                  <Link
-                    to="/imoveis"
-                    search={{ categoria: category.slug }}
-                    aria-label={`Ver imóveis: ${category.name}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-(--shadow-soft)"
-                  >
-                    <div className="relative h-64 overflow-hidden">
-                      <img
-                        src={category.image}
-                        alt={category.alt}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                      />
-
-                      <span className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-card/90 text-primary backdrop-blur-md">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-6">
-                      <h3 className="font-display text-2xl font-bold leading-tight">
-                        {category.name}
-                      </h3>
-
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        {category.description}
-                      </p>
-
-                      <span className="mt-auto flex items-center justify-between gap-3 pt-6 text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
-                        Ver imóveis
-                        <ArrowUpRight
-                          className="h-4 w-4 text-brand-orange"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </div>
-                  </Link>
+                  <CartaoCategoria category={category} />
                 </Reveal>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
