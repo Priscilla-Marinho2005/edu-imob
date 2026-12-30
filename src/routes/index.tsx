@@ -498,7 +498,7 @@ function Index() {
             <Reveal>
               <div className="max-w-2xl">
                 <span className="inline-block max-w-full rounded-full border border-primary/20 bg-card px-4 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-                  imobiliária em Recife · PE - CRESCI 23201J
+                  imobiliária em Recife · PE - CRECI 23201J
                 </span>
 
                 <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] md:text-6xl">
