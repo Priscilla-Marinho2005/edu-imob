@@ -167,10 +167,10 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
 
-        {/* Google Tag Manager */}
+        {/* Google Analytics 4 */}
         <script
           async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TQNJTN7V"
+          src="https://www.googletagmanager.com/gtag/js?id=G-XJ508H6CWM"
         />
 
         <script
@@ -179,27 +179,15 @@ function RootShell({ children }: { children: ReactNode }) {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
+              gtag('config', 'G-XJ508H6CWM');
             `,
           }}
         />
-        {/* Fim Google Tag Manager */}
+        {/* Fim Google Analytics 4 */}
       </head>
 
       <body>
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-TQNJTN7V"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>
-        {/* Fim Google Tag Manager (noscript) */}
-
         {children}
-
         <Scripts />
       </body>
     </html>
